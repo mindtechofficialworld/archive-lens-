@@ -5,8 +5,6 @@ import "android.net.ConnectivityManager"
 import "android.content.Context"
 import "java.io.File"
 import "java.io.FileOutputStream"
-import "java.net.HttpURLConnection"
-import "java.net.URL"
 import "com.androlua.*"
 
 local updater = {}
@@ -36,7 +34,67 @@ function updater.isInternetAvailable()
   return isConnected
 end
 
--- Execute actual update download in thread
+-- Fetch text from URL using Http.get (with fallback to HttpURLConnection)
+local function fetchUrlText(urlStr)
+  local body = nil
+
+  pcall(function()
+    if Http and Http.get then
+      local resp = Http.get(urlStr, nil)
+      if type(resp) == "table" then
+        local code = tonumber(resp.code or resp.status or resp[1] or 200)
+        local text = resp.body or resp.content or resp.text or resp[2]
+        if (not code or code == 200) and text then
+          body = tostring(text)
+        end
+      elseif type(resp) == "string" and resp ~= "" then
+        body = resp
+      end
+    end
+  end)
+
+  if body and body ~= "" then
+    return body
+  end
+
+  pcall(function()
+    local URL = luajava.bindClass("java.net.URL")
+    local BufferedReader = luajava.bindClass("java.io.BufferedReader")
+    local InputStreamReader = luajava.bindClass("java.io.InputStreamReader")
+    local StringBuilder = luajava.bindClass("java.lang.StringBuilder")
+
+    local u = URL(urlStr)
+    local conn = u.openConnection()
+    conn.setConnectTimeout(6000)
+    conn.setReadTimeout(6000)
+    conn.setRequestMethod("GET")
+    conn.setRequestProperty("Cache-Control", "no-cache")
+    conn.connect()
+
+    if conn.getResponseCode() == 200 then
+      local ins = conn.getInputStream()
+      local reader = BufferedReader(InputStreamReader(ins, "UTF-8"))
+      local sb = StringBuilder()
+      local line = reader.readLine()
+      while line ~= nil do
+        sb.append(line):append("\n")
+        line = reader.readLine()
+      end
+      reader.close()
+      ins.close()
+      body = tostring(sb.toString())
+    end
+    conn.disconnect()
+  end)
+
+  if body and body ~= "" then
+    return body
+  end
+
+  return nil
+end
+
+-- Execute actual update download
 function updater.performUpdate(fileList, newVersionName)
   local progressDlg = LuaDialog(activity or this)
   progressDlg.setTitle("Updating Archive Lens")
@@ -44,64 +102,45 @@ function updater.performUpdate(fileList, newVersionName)
   progressDlg.setCancelable(false)
   progressDlg.show()
 
-  thread(function(files, rawBase, installDir, pDlg, vName)
-    require "import"
-    import "java.io.File"
-    import "java.io.FileOutputStream"
-    import "java.net.URL"
-    import "android.widget.Toast"
+  local total = #fileList
+  local downloadedCount = 0
 
-    local total = #files
-    local downloadedCount = 0
+  for _, fileName in ipairs(fileList) do
+    local fileUrl = updater.RAW_BASE_URL .. fileName
+    local localDest = updater.INSTALL_DIR .. fileName
+    local fileText = fetchUrlText(fileUrl)
 
-    for _, fileName in ipairs(files) do
-      local fileUrl = rawBase .. fileName
-      local localDest = installDir .. fileName
-
-      local ok = false
-      pcall(function()
-        local u = URL(fileUrl)
-        local conn = u.openConnection()
-        conn.setConnectTimeout(8000)
-        conn.setReadTimeout(8000)
-        conn.connect()
-
-        if conn.getResponseCode() == 200 then
-          local ins = conn.getInputStream()
-          local fos = FileOutputStream(File(localDest))
-          local buf = byte[8192]
-          local len = ins.read(buf)
-          while len ~= -1 do
-            fos.write(buf, 0, len)
-            len = ins.read(buf)
-          end
-          fos.flush()
-          fos.close()
-          ins.close()
-          ok = true
+    if fileText then
+      local okWrite = pcall(function()
+        local outFile = File(localDest)
+        local parentDir = outFile.getParentFile()
+        if parentDir and not parentDir.exists() then
+          parentDir.mkdirs()
         end
-        conn.disconnect()
+        local fos = FileOutputStream(outFile)
+        local strClass = luajava.bindClass("java.lang.String")(fileText)
+        fos.write(strClass.getBytes("UTF-8"))
+        fos.flush()
+        fos.close()
       end)
-
-      if ok then
+      if okWrite then
         downloadedCount = downloadedCount + 1
       end
     end
+  end
 
-    call("onUpdateFinished", downloadedCount, total, vName)
-  end, fileList, updater.RAW_BASE_URL, updater.INSTALL_DIR, progressDlg, newVersionName)
+  if progressDlg then
+    pcall(function() progressDlg.dismiss() end)
+  end
 
-  function onUpdateFinished(count, total, vName)
-    if progressDlg then pcall(function() progressDlg.dismiss() end) end
-    if count == total and total > 0 then
-      local d = LuaDialog(activity or this)
-      d.setTitle("Update Successful")
-      d.setMessage("Archive Lens has been updated to version " .. tostring(vName) .. " successfully!\n\nPlease close and reopen the tool to apply changes.")
-      d.setPositiveButton("OK", function() d.dismiss() end)
-      d.show()
-    else
-      Toast.makeText(activity or this, "Update failed or incomplete (" .. count .. "/" .. total .. " files)", Toast.LENGTH_LONG).show()
-    end
+  if downloadedCount == total and total > 0 then
+    local d = LuaDialog(activity or this)
+    d.setTitle("Update Successful")
+    d.setMessage("Archive Lens has been updated to version " .. tostring(newVersionName) .. " successfully!\n\nPlease close and reopen the tool to apply changes.")
+    d.setButton("OK", function() d.dismiss() end)
+    d.show()
+  else
+    Toast.makeText(activity or this, "Update failed or incomplete (" .. downloadedCount .. "/" .. total .. " files)", Toast.LENGTH_LONG).show()
   end
 end
 
@@ -151,7 +190,7 @@ local function promptUpdate(updateInfo)
   }
 
   d.setView(loadlayout(layout))
-  d.setPositiveButton("Update Now", function()
+  d.setButton("Update Now", function()
     d.dismiss()
     local filesToDownload = updateInfo.files
     if #filesToDownload == 0 then
@@ -160,52 +199,21 @@ local function promptUpdate(updateInfo)
     updater.performUpdate(filesToDownload, updateInfo.version_name)
   end)
 
-  d.setNegativeButton("Later", function()
+  d.setNeutralButton("Later", function()
     d.dismiss()
   end)
 
   d.show()
 end
 
--- Asynchronous Background Check at Startup (Silent if offline)
+-- Check for update at Startup (Silent if offline)
 function updater.checkForUpdateAsync()
   if not updater.isInternetAvailable() then
     return
   end
 
-  thread(function(versionUrl)
-    require "import"
-    import "java.net.URL"
-    local raw = nil
-    pcall(function()
-      local u = URL(versionUrl)
-      local conn = u.openConnection()
-      conn.setConnectTimeout(3000)
-      conn.setReadTimeout(3000)
-      conn.setRequestMethod("GET")
-      conn.connect()
-      if conn.getResponseCode() == 200 then
-        local ins = conn.getInputStream()
-        local reader = luajava.bindClass("java.io.BufferedReader")(luajava.bindClass("java.io.InputStreamReader")(ins, "UTF-8"))
-        local sb = luajava.bindClass("java.lang.StringBuilder")()
-        local line = reader.readLine()
-        while line ~= nil do
-          sb.append(line):append("\n")
-          line = reader.readLine()
-        end
-        reader.close()
-        ins.close()
-        raw = tostring(sb.toString())
-      end
-      conn.disconnect()
-    end)
-
-    if raw then
-      call("onVersionReceived", raw)
-    end
-  end, updater.VERSION_URL)
-
-  function onVersionReceived(rawJson)
+  local rawJson = fetchUrlText(updater.VERSION_URL)
+  if rawJson then
     local info = parseJson(rawJson)
     if info and info.version_code and info.version_code > updater.CURRENT_VERSION_CODE then
       promptUpdate(info)
@@ -226,55 +234,27 @@ function updater.manualCheckForUpdate(callback)
   checkingDlg.setCancelable(false)
   checkingDlg.show()
 
-  thread(function(versionUrl)
-    require "import"
-    import "java.net.URL"
-    local raw = nil
-    pcall(function()
-      local u = URL(versionUrl)
-      local conn = u.openConnection()
-      conn.setConnectTimeout(4000)
-      conn.setReadTimeout(4000)
-      conn.setRequestMethod("GET")
-      conn.connect()
-      if conn.getResponseCode() == 200 then
-        local ins = conn.getInputStream()
-        local reader = luajava.bindClass("java.io.BufferedReader")(luajava.bindClass("java.io.InputStreamReader")(ins, "UTF-8"))
-        local sb = luajava.bindClass("java.lang.StringBuilder")()
-        local line = reader.readLine()
-        while line ~= nil do
-          sb.append(line):append("\n")
-          line = reader.readLine()
-        end
-        reader.close()
-        ins.close()
-        raw = tostring(sb.toString())
-      end
-      conn.disconnect()
-    end)
+  local rawJson = fetchUrlText(updater.VERSION_URL)
 
-    call("onManualCheckFinished", raw)
-  end, updater.VERSION_URL)
+  if checkingDlg then
+    pcall(function() checkingDlg.dismiss() end)
+  end
 
-  function onManualCheckFinished(rawJson)
-    if checkingDlg then pcall(function() checkingDlg.dismiss() end) end
+  if not rawJson then
+    if callback then callback("error", nil) end
+    return
+  end
 
-    if not rawJson then
-      if callback then callback("error", nil) end
-      return
-    end
+  local info = parseJson(rawJson)
+  if not info or not info.version_code then
+    if callback then callback("error", nil) end
+    return
+  end
 
-    local info = parseJson(rawJson)
-    if not info or not info.version_code then
-      if callback then callback("error", nil) end
-      return
-    end
-
-    if info.version_code > updater.CURRENT_VERSION_CODE then
-      if callback then callback("update_available", info) end
-    else
-      if callback then callback("up_to_date", info) end
-    end
+  if info.version_code > updater.CURRENT_VERSION_CODE then
+    if callback then callback("update_available", info) end
+  else
+    if callback then callback("up_to_date", info) end
   end
 end
 

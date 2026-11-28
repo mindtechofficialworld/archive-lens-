@@ -20,7 +20,7 @@ updater.CURRENT_VERSION_NAME = "1.0"
 
 -- GitHub Raw Endpoints
 updater.RAW_BASE_URL = "https://raw.githubusercontent.com/mindtechofficialworld/archive-lens-/main/"
-updater.VERSION_URL = updater.RAW_BASE_URL .. "version.json"
+updater.VERSION_URL = updater.RAW_BASE_URL .. "version.txt"
 
 -- Destination Directory on Device
 updater.INSTALL_DIR = "/storage/emulated/0/解说/Tools/Archive lens/"
@@ -36,7 +36,6 @@ function updater.isInternetAvailable()
   return ok and res == true
 end
 
--- Extract text from Http.get return value (table or string)
 local function extractHttpBody(resp)
   if not resp then return nil end
   if type(resp) == "table" then
@@ -50,11 +49,10 @@ local function extractHttpBody(resp)
   return nil
 end
 
--- Reliable URL text fetcher across Jieshuo / AndroLua environments
+-- Fetch text from URL
 local function fetchUrlText(urlStr)
-  local lastReason = nil
+  local reasons = {}
 
-  -- 1) Try Http.get if available
   local ok1, r1 = pcall(function()
     if Http and type(Http.get) == "function" then
       return Http.get(urlStr, nil)
@@ -62,17 +60,14 @@ local function fetchUrlText(urlStr)
     return nil
   end)
   if ok1 and r1 then
-    local body1 = extractHttpBody(r1)
-    if body1 and body1:find('"version_code"') then
-      return body1, nil
-    elseif body1 and body1 ~= "" then
-      return body1, nil
+    local b1 = extractHttpBody(r1)
+    if b1 and b1 ~= "" then
+      return b1, nil
     end
   elseif not ok1 and r1 then
-    lastReason = tostring(r1)
+    table.insert(reasons, "Http:" .. tostring(r1))
   end
 
-  -- 2) Try lowercase http.get if available
   local ok2, r2 = pcall(function()
     local h = rawget(_G, "http")
     if h and type(h.get) == "function" then
@@ -81,15 +76,14 @@ local function fetchUrlText(urlStr)
     return nil
   end)
   if ok2 and r2 then
-    local body2 = extractHttpBody(r2)
-    if body2 and body2 ~= "" then
-      return body2, nil
+    local b2 = extractHttpBody(r2)
+    if b2 and b2 ~= "" then
+      return b2, nil
     end
   elseif not ok2 and r2 then
-    lastReason = tostring(r2)
+    table.insert(reasons, "http:" .. tostring(r2))
   end
 
-  -- 3) Try Java URL + HttpURLConnection
   local ok3, r3 = pcall(function()
     local u = URL(urlStr)
     local conn = u.openConnection()
@@ -98,7 +92,6 @@ local function fetchUrlText(urlStr)
     conn.setInstanceFollowRedirects(true)
     conn.setRequestMethod("GET")
     conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Android)")
-    conn.setRequestProperty("Cache-Control", "no-cache")
     conn.connect()
 
     local code = conn.getResponseCode()
@@ -117,26 +110,29 @@ local function fetchUrlText(urlStr)
       return tostring(sb.toString())
     else
       conn.disconnect()
-      error("HTTP_" .. tostring(code))
+      error("Code_" .. tostring(code))
     end
   end)
 
   if ok3 and r3 and tostring(r3) ~= "" then
     return tostring(r3), nil
   elseif not ok3 and r3 then
-    lastReason = tostring(r3)
+    table.insert(reasons, "URL:" .. tostring(r3))
   end
 
-  return nil, lastReason or "Network fetch returned empty"
+  return nil, (#reasons > 0 and table.concat(reasons, " | ") or "Empty response")
 end
 
--- Parse basic JSON fields without external libraries
-local function parseJson(raw)
+-- Parse text format (key=value) or JSON format
+local function parseUpdateData(raw)
   if not raw then return nil end
-  local code = raw:match('"version_code"%s*:%s*(%d+)')
-  local name = raw:match('"version_name"%s*:%s*"([^"]+)"')
-  local cl = raw:match('"changelog"%s*:%s*"([^"]+)"')
-  if cl then cl = cl:gsub("\\n", "\n") end
+
+  local code = raw:match('"version_code"%s*:%s*(%d+)') or raw:match("version_code%s*=%s*(%d+)")
+  local name = raw:match('"version_name"%s*:%s*"([^"]+)"') or raw:match("version_name%s*=%s*([^\r\n]+)")
+  local cl = raw:match('"changelog"%s*:%s*"([^"]+)"') or raw:match("changelog%s*=%s*([^\r\n]+)")
+  if cl then
+    cl = cl:gsub("\\n", "\n"):gsub("^%s+", ""):gsub("%s+$", "")
+  end
 
   local files = {}
   local filesBlock = raw:match('"files"%s*:%s*%[(.-)%]')
@@ -144,9 +140,17 @@ local function parseJson(raw)
     for f in filesBlock:gmatch('"([^"]+)"') do
       table.insert(files, f)
     end
+  else
+    local filesLine = raw:match("files%s*=%s*([^\r\n]+)")
+    if filesLine then
+      for f in filesLine:gmatch("[^,%s]+") do
+        table.insert(files, f)
+      end
+    end
   end
 
   if code and name then
+    name = name:gsub("^%s+", ""):gsub("%s+$", "")
     return {
       version_code = tonumber(code),
       version_name = name,
@@ -248,9 +252,9 @@ function updater.checkForUpdateAsync()
     return
   end
 
-  local rawJson = fetchUrlText(updater.VERSION_URL)
-  if rawJson then
-    local info = parseJson(rawJson)
+  local rawData = fetchUrlText(updater.VERSION_URL)
+  if rawData then
+    local info = parseUpdateData(rawData)
     if info and info.version_code and info.version_code > updater.CURRENT_VERSION_CODE then
       promptUpdate(info)
     end
@@ -270,23 +274,23 @@ function updater.manualCheckForUpdate(callback)
   checkingDlg.setCancelable(false)
   checkingDlg.show()
 
-  local rawJson, errReason = fetchUrlText(updater.VERSION_URL)
+  local rawData, errMsg = fetchUrlText(updater.VERSION_URL)
 
   if checkingDlg then
     pcall(function() checkingDlg.dismiss() end)
   end
 
-  if not rawJson then
-    if errReason and errReason ~= "" then
-      Toast.makeText(activity or this, tostring(errReason), Toast.LENGTH_LONG).show()
+  if not rawData then
+    if errMsg and errMsg ~= "" then
+      Toast.makeText(activity or this, tostring(errMsg), Toast.LENGTH_LONG).show()
     end
     if callback then callback("error", nil) end
     return
   end
 
-  local info = parseJson(rawJson)
+  local info = parseUpdateData(rawData)
   if not info or not info.version_code then
-    Toast.makeText(activity or this, "Invalid JSON data", Toast.LENGTH_LONG).show()
+    Toast.makeText(activity or this, "Invalid version format", Toast.LENGTH_LONG).show()
     if callback then callback("error", nil) end
     return
   end

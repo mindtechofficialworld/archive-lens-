@@ -44,12 +44,19 @@ function updater.performUpdate(fileList, newVersionName)
   progressDlg.setCancelable(false)
   progressDlg.show()
 
-  thread(function(files, rawBase, installDir, pDlg, vName)
+  local fileListStr = table.concat(fileList, ",")
+
+  thread(function(filesStr, rawBase, installDir, pDlg, vName)
     require "import"
     import "java.io.File"
     import "java.io.FileOutputStream"
     import "java.net.URL"
     import "android.widget.Toast"
+
+    local files = {}
+    for f in tostring(filesStr):gmatch("[^,]+") do
+      table.insert(files, f)
+    end
 
     local total = #files
     local downloadedCount = 0
@@ -94,7 +101,7 @@ function updater.performUpdate(fileList, newVersionName)
     end
 
     call("onUpdateFinished", downloadedCount, total, vName)
-  end, fileList, updater.RAW_BASE_URL, updater.INSTALL_DIR, progressDlg, newVersionName)
+  end, fileListStr, updater.RAW_BASE_URL, updater.INSTALL_DIR, progressDlg, newVersionName)
 
   function onUpdateFinished(count, total, vName)
     if progressDlg then pcall(function() progressDlg.dismiss() end) end

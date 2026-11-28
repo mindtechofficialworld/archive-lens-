@@ -5,13 +5,18 @@ import "android.net.ConnectivityManager"
 import "android.content.Context"
 import "java.io.File"
 import "java.io.FileOutputStream"
+import "java.io.BufferedReader"
+import "java.io.InputStreamReader"
+import "java.lang.StringBuilder"
+import "java.net.URL"
+import "java.net.HttpURLConnection"
 import "com.androlua.*"
 
 local updater = {}
 
 -- Current Local Version Settings
-updater.CURRENT_VERSION_CODE = 2
-updater.CURRENT_VERSION_NAME = "1.1"
+updater.CURRENT_VERSION_CODE = 1
+updater.CURRENT_VERSION_NAME = "1.0"
 
 -- GitHub Raw Endpoints
 updater.RAW_BASE_URL = "https://raw.githubusercontent.com/mindtechofficialworld/archive-lens-/main/"
@@ -34,65 +39,20 @@ function updater.isInternetAvailable()
   return isConnected
 end
 
--- Fetch text from URL safely across Jieshuo / AndroLua environments
+-- Fetch text from URL using Java HttpURLConnection and Http helpers
 local function fetchUrlText(urlStr)
-  local body = nil
-  local lastErr = nil
+  local errors = {}
 
-  -- 1) Try Http.get (uppercase)
-  local ok1, res1 = pcall(function()
-    if Http and type(Http.get) == "function" then
-      return Http.get(urlStr, nil)
-    end
-    return nil
-  end)
-  if ok1 and res1 then
-    if type(res1) == "table" then
-      local text = res1.body or res1.content or res1.text or res1[2]
-      if text and tostring(text) ~= "" then
-        return tostring(text), nil
-      end
-    elseif type(res1) == "string" and res1 ~= "" then
-      return res1, nil
-    end
-  elseif not ok1 and res1 then
-    lastErr = tostring(res1)
-  end
-
-  -- 2) Try http.get (lowercase)
-  local ok2, res2 = pcall(function()
-    local h = rawget(_G, "http")
-    if h and type(h.get) == "function" then
-      return h.get(urlStr, nil)
-    end
-    return nil
-  end)
-  if ok2 and res2 then
-    if type(res2) == "table" then
-      local text = res2.body or res2.content or res2.text or res2[2]
-      if text and tostring(text) ~= "" then
-        return tostring(text), nil
-      end
-    elseif type(res2) == "string" and res2 ~= "" then
-      return res2, nil
-    end
-  elseif not ok2 and res2 then
-    lastErr = tostring(res2)
-  end
-
-  -- 3) Try Java HttpURLConnection
-  local ok3, res3 = pcall(function()
-    local URL = luajava.bindClass("java.net.URL")
-    local BufferedReader = luajava.bindClass("java.io.BufferedReader")
-    local InputStreamReader = luajava.bindClass("java.io.InputStreamReader")
-    local StringBuilder = luajava.bindClass("java.lang.StringBuilder")
-
+  -- Method 1: Java URL + HttpURLConnection
+  local okJava, resJava = pcall(function()
     local u = URL(urlStr)
     local conn = u.openConnection()
-    conn.setConnectTimeout(8000)
-    conn.setReadTimeout(8000)
+    conn.setConnectTimeout(10000)
+    conn.setReadTimeout(10000)
+    conn.setInstanceFollowRedirects(true)
     conn.setRequestMethod("GET")
-    conn.setRequestProperty("User-Agent", "ArchiveLens-Updater")
+    conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Android)")
+    conn.setRequestProperty("Cache-Control", "no-cache")
     conn.connect()
 
     local code = conn.getResponseCode()
@@ -111,17 +71,58 @@ local function fetchUrlText(urlStr)
       return tostring(sb.toString())
     else
       conn.disconnect()
-      error("HTTP Status: " .. tostring(code))
+      error("HTTP_" .. tostring(code))
     end
   end)
 
-  if ok3 and res3 and tostring(res3) ~= "" then
-    return tostring(res3), nil
-  elseif not ok3 and res3 then
-    lastErr = tostring(res3)
+  if okJava and resJava and tostring(resJava) ~= "" then
+    return tostring(resJava), nil
+  elseif not okJava then
+    table.insert(errors, "Java:" .. tostring(resJava))
   end
 
-  return nil, lastErr or "Unknown network error"
+  -- Method 2: Http.get
+  local okHttp1, resHttp1 = pcall(function()
+    if Http and type(Http.get) == "function" then
+      return Http.get(urlStr, nil)
+    end
+    return nil
+  end)
+  if okHttp1 and resHttp1 then
+    if type(resHttp1) == "table" then
+      local text = resHttp1.body or resHttp1.content or resHttp1.text or resHttp1[2]
+      if text and tostring(text) ~= "" then
+        return tostring(text), nil
+      end
+    elseif type(resHttp1) == "string" and resHttp1 ~= "" then
+      return resHttp1, nil
+    end
+  elseif not okHttp1 then
+    table.insert(errors, "Http:" .. tostring(resHttp1))
+  end
+
+  -- Method 3: http.get
+  local okHttp2, resHttp2 = pcall(function()
+    local h = rawget(_G, "http")
+    if h and type(h.get) == "function" then
+      return h.get(urlStr, nil)
+    end
+    return nil
+  end)
+  if okHttp2 and resHttp2 then
+    if type(resHttp2) == "table" then
+      local text = resHttp2.body or resHttp2.content or resHttp2.text or resHttp2[2]
+      if text and tostring(text) ~= "" then
+        return tostring(text), nil
+      end
+    elseif type(resHttp2) == "string" and resHttp2 ~= "" then
+      return resHttp2, nil
+    end
+  elseif not okHttp2 then
+    table.insert(errors, "http:" .. tostring(resHttp2))
+  end
+
+  return nil, table.concat(errors, " | ")
 end
 
 -- Execute actual update download
@@ -271,7 +272,7 @@ function updater.manualCheckForUpdate(callback)
   end
 
   if not rawJson then
-    if fetchErr then
+    if fetchErr and fetchErr ~= "" then
       Toast.makeText(activity or this, tostring(fetchErr), Toast.LENGTH_LONG).show()
     end
     if callback then callback("error", nil) end
@@ -280,6 +281,7 @@ function updater.manualCheckForUpdate(callback)
 
   local info = parseJson(rawJson)
   if not info or not info.version_code then
+    Toast.makeText(activity or this, "Invalid JSON format", Toast.LENGTH_LONG).show()
     if callback then callback("error", nil) end
     return
   end

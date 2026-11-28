@@ -5,11 +5,6 @@ import "android.net.ConnectivityManager"
 import "android.content.Context"
 import "java.io.File"
 import "java.io.FileOutputStream"
-import "java.io.BufferedReader"
-import "java.io.InputStreamReader"
-import "java.lang.StringBuilder"
-import "java.net.URL"
-import "java.net.HttpURLConnection"
 import "com.androlua.*"
 
 local updater = {}
@@ -27,102 +22,82 @@ updater.INSTALL_DIR = "/storage/emulated/0/解说/Tools/Archive lens/"
 
 -- Check Active Internet Connection (Mobile Data or Wi-Fi)
 function updater.isInternetAvailable()
-  local isConnected = false
-  pcall(function()
+  local ok, res = pcall(function()
     local ctx = activity or this
     local cm = ctx.getSystemService(Context.CONNECTIVITY_SERVICE)
     local netInfo = cm.getActiveNetworkInfo()
-    if netInfo and netInfo.isConnected() then
-      isConnected = true
-    end
+    return netInfo ~= nil and netInfo.isConnected()
   end)
-  return isConnected
+  return ok and res == true
 end
 
--- Fetch text from URL using Java HttpURLConnection and Http helpers
+-- Simple & reliable URL text reader
 local function fetchUrlText(urlStr)
-  local errors = {}
+  -- 1) Try Http.get if available
+  local ok1, r1 = pcall(function()
+    if Http and Http.get then
+      local out = Http.get(urlStr, nil)
+      if type(out) == "table" then
+        return out.body or out.content or out.text or out[2]
+      elseif type(out) == "string" then
+        return out
+      end
+    end
+  end)
+  if ok1 and r1 and tostring(r1) ~= "" then
+    return tostring(r1)
+  end
 
-  -- Method 1: Java URL + HttpURLConnection
-  local okJava, resJava = pcall(function()
+  -- 2) Try Java URL stream
+  local ok2, r2 = pcall(function()
+    local URL = luajava.bindClass("java.net.URL")
+    local Scanner = luajava.bindClass("java.util.Scanner")
     local u = URL(urlStr)
     local conn = u.openConnection()
-    conn.setConnectTimeout(10000)
-    conn.setReadTimeout(10000)
-    conn.setInstanceFollowRedirects(true)
-    conn.setRequestMethod("GET")
-    conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Android)")
-    conn.setRequestProperty("Cache-Control", "no-cache")
+    conn.setConnectTimeout(8000)
+    conn.setReadTimeout(8000)
     conn.connect()
-
-    local code = conn.getResponseCode()
-    if code == 200 then
-      local ins = conn.getInputStream()
-      local reader = BufferedReader(InputStreamReader(ins, "UTF-8"))
-      local sb = StringBuilder()
-      local line = reader.readLine()
-      while line ~= nil do
-        sb.append(line):append("\n")
-        line = reader.readLine()
-      end
-      reader.close()
-      ins.close()
+    if conn.getResponseCode() == 200 then
+      local sc = Scanner(conn.getInputStream(), "UTF-8").useDelimiter("\\A")
+      local text = sc.hasNext() and tostring(sc.next()) or nil
+      sc.close()
       conn.disconnect()
-      return tostring(sb.toString())
-    else
-      conn.disconnect()
-      error("HTTP_" .. tostring(code))
+      return text
     end
+    conn.disconnect()
   end)
-
-  if okJava and resJava and tostring(resJava) ~= "" then
-    return tostring(resJava), nil
-  elseif not okJava then
-    table.insert(errors, "Java:" .. tostring(resJava))
+  if ok2 and r2 and tostring(r2) ~= "" then
+    return tostring(r2)
   end
 
-  -- Method 2: Http.get
-  local okHttp1, resHttp1 = pcall(function()
-    if Http and type(Http.get) == "function" then
-      return Http.get(urlStr, nil)
+  return nil
+end
+
+-- Parse basic JSON fields without external libraries
+local function parseJson(raw)
+  if not raw then return nil end
+  local code = raw:match('"version_code"%s*:%s*(%d+)')
+  local name = raw:match('"version_name"%s*:%s*"([^"]+)"')
+  local cl = raw:match('"changelog"%s*:%s*"([^"]+)"')
+  if cl then cl = cl:gsub("\\n", "\n") end
+
+  local files = {}
+  local filesBlock = raw:match('"files"%s*:%s*%[(.-)%]')
+  if filesBlock then
+    for f in filesBlock:gmatch('"([^"]+)"') do
+      table.insert(files, f)
     end
-    return nil
-  end)
-  if okHttp1 and resHttp1 then
-    if type(resHttp1) == "table" then
-      local text = resHttp1.body or resHttp1.content or resHttp1.text or resHttp1[2]
-      if text and tostring(text) ~= "" then
-        return tostring(text), nil
-      end
-    elseif type(resHttp1) == "string" and resHttp1 ~= "" then
-      return resHttp1, nil
-    end
-  elseif not okHttp1 then
-    table.insert(errors, "Http:" .. tostring(resHttp1))
   end
 
-  -- Method 3: http.get
-  local okHttp2, resHttp2 = pcall(function()
-    local h = rawget(_G, "http")
-    if h and type(h.get) == "function" then
-      return h.get(urlStr, nil)
-    end
-    return nil
-  end)
-  if okHttp2 and resHttp2 then
-    if type(resHttp2) == "table" then
-      local text = resHttp2.body or resHttp2.content or resHttp2.text or resHttp2[2]
-      if text and tostring(text) ~= "" then
-        return tostring(text), nil
-      end
-    elseif type(resHttp2) == "string" and resHttp2 ~= "" then
-      return resHttp2, nil
-    end
-  elseif not okHttp2 then
-    table.insert(errors, "http:" .. tostring(resHttp2))
+  if code and name then
+    return {
+      version_code = tonumber(code),
+      version_name = name,
+      changelog = cl or "No details available.",
+      files = files
+    }
   end
-
-  return nil, table.concat(errors, " | ")
+  return nil
 end
 
 -- Execute actual update download
@@ -175,34 +150,7 @@ function updater.performUpdate(fileList, newVersionName)
   end
 end
 
--- Parse basic JSON fields without external libraries
-local function parseJson(raw)
-  if not raw then return nil end
-  local code = raw:match('"version_code"%s*:%s*(%d+)')
-  local name = raw:match('"version_name"%s*:%s*"([^"]+)"')
-  local cl = raw:match('"changelog"%s*:%s*"([^"]+)"')
-  if cl then cl = cl:gsub("\\n", "\n") end
-
-  local files = {}
-  local filesBlock = raw:match('"files"%s*:%s*%[(.-)%]')
-  if filesBlock then
-    for f in filesBlock:gmatch('"([^"]+)"') do
-      table.insert(files, f)
-    end
-  end
-
-  if code and name then
-    return {
-      version_code = tonumber(code),
-      version_name = name,
-      changelog = cl or "No details available.",
-      files = files
-    }
-  end
-  return nil
-end
-
--- Prompt Dialog for Automatic Startup Update
+-- Prompt Dialog for Update
 local function promptUpdate(updateInfo)
   local d = LuaDialog(activity or this)
   d.setTitle("Update Available (v" .. updateInfo.version_name .. ")")
@@ -221,7 +169,7 @@ local function promptUpdate(updateInfo)
   }
 
   d.setView(loadlayout(layout))
-  d.setPositiveButton("Update Now", function()
+  d.setButton("Update Now", function()
     d.dismiss()
     local filesToDownload = updateInfo.files
     if #filesToDownload == 0 then
@@ -230,7 +178,7 @@ local function promptUpdate(updateInfo)
     updater.performUpdate(filesToDownload, updateInfo.version_name)
   end)
 
-  d.setNegativeButton("Later", function()
+  d.setNeutralButton("Later", function()
     d.dismiss()
   end)
 
@@ -265,23 +213,19 @@ function updater.manualCheckForUpdate(callback)
   checkingDlg.setCancelable(false)
   checkingDlg.show()
 
-  local rawJson, fetchErr = fetchUrlText(updater.VERSION_URL)
+  local rawJson = fetchUrlText(updater.VERSION_URL)
 
   if checkingDlg then
     pcall(function() checkingDlg.dismiss() end)
   end
 
   if not rawJson then
-    if fetchErr and fetchErr ~= "" then
-      Toast.makeText(activity or this, tostring(fetchErr), Toast.LENGTH_LONG).show()
-    end
     if callback then callback("error", nil) end
     return
   end
 
   local info = parseJson(rawJson)
   if not info or not info.version_code then
-    Toast.makeText(activity or this, "Invalid JSON format", Toast.LENGTH_LONG).show()
     if callback then callback("error", nil) end
     return
   end

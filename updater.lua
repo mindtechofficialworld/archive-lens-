@@ -16,7 +16,7 @@ updater.CURRENT_VERSION_CODE = 2
 updater.CURRENT_VERSION_NAME = "1.1"
 
 -- GitHub Raw Endpoints
-updater.RAW_BASE_URL = "https://raw.githubusercontent.com/mindtechofficialworld/Archive-lens/main/"
+updater.RAW_BASE_URL = "https://raw.githubusercontent.com/mindtechofficialworld/archive-lens-/main/"
 updater.VERSION_URL = updater.RAW_BASE_URL .. "version.txt"
 
 -- Destination Directory on Device

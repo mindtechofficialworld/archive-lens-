@@ -5,6 +5,11 @@ import "android.net.ConnectivityManager"
 import "android.content.Context"
 import "java.io.File"
 import "java.io.FileOutputStream"
+import "java.io.BufferedReader"
+import "java.io.InputStreamReader"
+import "java.lang.StringBuilder"
+import "java.net.URL"
+import "java.net.HttpURLConnection"
 import "com.androlua.*"
 
 local updater = {}
@@ -31,46 +36,98 @@ function updater.isInternetAvailable()
   return ok and res == true
 end
 
--- Simple & reliable URL text reader
+-- Extract text from Http.get return value (table or string)
+local function extractHttpBody(resp)
+  if not resp then return nil end
+  if type(resp) == "table" then
+    local body = resp.body or resp.content or resp.text or resp.html or resp[2]
+    if body and tostring(body) ~= "" then
+      return tostring(body)
+    end
+  elseif type(resp) == "string" and resp ~= "" then
+    return resp
+  end
+  return nil
+end
+
+-- Reliable URL text fetcher across Jieshuo / AndroLua environments
 local function fetchUrlText(urlStr)
+  local lastReason = nil
+
   -- 1) Try Http.get if available
   local ok1, r1 = pcall(function()
-    if Http and Http.get then
-      local out = Http.get(urlStr, nil)
-      if type(out) == "table" then
-        return out.body or out.content or out.text or out[2]
-      elseif type(out) == "string" then
-        return out
-      end
+    if Http and type(Http.get) == "function" then
+      return Http.get(urlStr, nil)
     end
+    return nil
   end)
-  if ok1 and r1 and tostring(r1) ~= "" then
-    return tostring(r1)
+  if ok1 and r1 then
+    local body1 = extractHttpBody(r1)
+    if body1 and body1:find('"version_code"') then
+      return body1, nil
+    elseif body1 and body1 ~= "" then
+      return body1, nil
+    end
+  elseif not ok1 and r1 then
+    lastReason = tostring(r1)
   end
 
-  -- 2) Try Java URL stream
+  -- 2) Try lowercase http.get if available
   local ok2, r2 = pcall(function()
-    local URL = luajava.bindClass("java.net.URL")
-    local Scanner = luajava.bindClass("java.util.Scanner")
+    local h = rawget(_G, "http")
+    if h and type(h.get) == "function" then
+      return h.get(urlStr, nil)
+    end
+    return nil
+  end)
+  if ok2 and r2 then
+    local body2 = extractHttpBody(r2)
+    if body2 and body2 ~= "" then
+      return body2, nil
+    end
+  elseif not ok2 and r2 then
+    lastReason = tostring(r2)
+  end
+
+  -- 3) Try Java URL + HttpURLConnection
+  local ok3, r3 = pcall(function()
     local u = URL(urlStr)
     local conn = u.openConnection()
-    conn.setConnectTimeout(8000)
-    conn.setReadTimeout(8000)
+    conn.setConnectTimeout(10000)
+    conn.setReadTimeout(10000)
+    conn.setInstanceFollowRedirects(true)
+    conn.setRequestMethod("GET")
+    conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Android)")
+    conn.setRequestProperty("Cache-Control", "no-cache")
     conn.connect()
-    if conn.getResponseCode() == 200 then
-      local sc = Scanner(conn.getInputStream(), "UTF-8").useDelimiter("\\A")
-      local text = sc.hasNext() and tostring(sc.next()) or nil
-      sc.close()
+
+    local code = conn.getResponseCode()
+    if code == 200 then
+      local ins = conn.getInputStream()
+      local reader = BufferedReader(InputStreamReader(ins, "UTF-8"))
+      local sb = StringBuilder()
+      local line = reader.readLine()
+      while line ~= nil do
+        sb.append(line):append("\n")
+        line = reader.readLine()
+      end
+      reader.close()
+      ins.close()
       conn.disconnect()
-      return text
+      return tostring(sb.toString())
+    else
+      conn.disconnect()
+      error("HTTP_" .. tostring(code))
     end
-    conn.disconnect()
   end)
-  if ok2 and r2 and tostring(r2) ~= "" then
-    return tostring(r2)
+
+  if ok3 and r3 and tostring(r3) ~= "" then
+    return tostring(r3), nil
+  elseif not ok3 and r3 then
+    lastReason = tostring(r3)
   end
 
-  return nil
+  return nil, lastReason or "Network fetch returned empty"
 end
 
 -- Parse basic JSON fields without external libraries
@@ -213,19 +270,23 @@ function updater.manualCheckForUpdate(callback)
   checkingDlg.setCancelable(false)
   checkingDlg.show()
 
-  local rawJson = fetchUrlText(updater.VERSION_URL)
+  local rawJson, errReason = fetchUrlText(updater.VERSION_URL)
 
   if checkingDlg then
     pcall(function() checkingDlg.dismiss() end)
   end
 
   if not rawJson then
+    if errReason and errReason ~= "" then
+      Toast.makeText(activity or this, tostring(errReason), Toast.LENGTH_LONG).show()
+    end
     if callback then callback("error", nil) end
     return
   end
 
   local info = parseJson(rawJson)
   if not info or not info.version_code then
+    Toast.makeText(activity or this, "Invalid JSON data", Toast.LENGTH_LONG).show()
     if callback then callback("error", nil) end
     return
   end

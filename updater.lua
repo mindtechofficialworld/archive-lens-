@@ -245,7 +245,7 @@ function updater.checkForUpdateAsync()
 
   function onVersionReceived(rawJson)
     local info = parseJson(rawJson)
-    if info and info.version_code and info.version_code > updater.CURRENT_VERSION_CODE then
+    if info and info.version_code and info.version_code ~= updater.CURRENT_VERSION_CODE then
       promptUpdate(info)
     end
   end
@@ -309,7 +309,7 @@ function updater.manualCheckForUpdate(callback)
       return
     end
 
-    if info.version_code > updater.CURRENT_VERSION_CODE then
+    if info.version_code ~= updater.CURRENT_VERSION_CODE then
       if callback then callback("update_available", info) end
     else
       if callback then callback("up_to_date", info) end

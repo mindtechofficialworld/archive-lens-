@@ -14,7 +14,7 @@ updater.CURRENT_VERSION_CODE = 2
 updater.CURRENT_VERSION_NAME = "1.1"
 
 -- GitHub Raw Endpoints
-updater.RAW_BASE_URL = "https://raw.githubusercontent.com/mindtechofficialworld/Archive-lens/main/"
+updater.RAW_BASE_URL = "https://raw.githubusercontent.com/mindtechofficialworld/archive-lens-/main/"
 updater.VERSION_URL = updater.RAW_BASE_URL .. "version.json"
 
 -- Destination Directory on Device
@@ -34,30 +34,54 @@ function updater.isInternetAvailable()
   return isConnected
 end
 
--- Fetch text from URL using Http.get (with fallback to HttpURLConnection)
+-- Fetch text from URL safely across Jieshuo / AndroLua environments
 local function fetchUrlText(urlStr)
   local body = nil
+  local lastErr = nil
 
-  pcall(function()
-    if Http and Http.get then
-      local resp = Http.get(urlStr, nil)
-      if type(resp) == "table" then
-        local code = tonumber(resp.code or resp.status or resp[1] or 200)
-        local text = resp.body or resp.content or resp.text or resp[2]
-        if (not code or code == 200) and text then
-          body = tostring(text)
-        end
-      elseif type(resp) == "string" and resp ~= "" then
-        body = resp
-      end
+  -- 1) Try Http.get (uppercase)
+  local ok1, res1 = pcall(function()
+    if Http and type(Http.get) == "function" then
+      return Http.get(urlStr, nil)
     end
+    return nil
   end)
-
-  if body and body ~= "" then
-    return body
+  if ok1 and res1 then
+    if type(res1) == "table" then
+      local text = res1.body or res1.content or res1.text or res1[2]
+      if text and tostring(text) ~= "" then
+        return tostring(text), nil
+      end
+    elseif type(res1) == "string" and res1 ~= "" then
+      return res1, nil
+    end
+  elseif not ok1 and res1 then
+    lastErr = tostring(res1)
   end
 
-  pcall(function()
+  -- 2) Try http.get (lowercase)
+  local ok2, res2 = pcall(function()
+    local h = rawget(_G, "http")
+    if h and type(h.get) == "function" then
+      return h.get(urlStr, nil)
+    end
+    return nil
+  end)
+  if ok2 and res2 then
+    if type(res2) == "table" then
+      local text = res2.body or res2.content or res2.text or res2[2]
+      if text and tostring(text) ~= "" then
+        return tostring(text), nil
+      end
+    elseif type(res2) == "string" and res2 ~= "" then
+      return res2, nil
+    end
+  elseif not ok2 and res2 then
+    lastErr = tostring(res2)
+  end
+
+  -- 3) Try Java HttpURLConnection
+  local ok3, res3 = pcall(function()
     local URL = luajava.bindClass("java.net.URL")
     local BufferedReader = luajava.bindClass("java.io.BufferedReader")
     local InputStreamReader = luajava.bindClass("java.io.InputStreamReader")
@@ -65,13 +89,14 @@ local function fetchUrlText(urlStr)
 
     local u = URL(urlStr)
     local conn = u.openConnection()
-    conn.setConnectTimeout(6000)
-    conn.setReadTimeout(6000)
+    conn.setConnectTimeout(8000)
+    conn.setReadTimeout(8000)
     conn.setRequestMethod("GET")
-    conn.setRequestProperty("Cache-Control", "no-cache")
+    conn.setRequestProperty("User-Agent", "ArchiveLens-Updater")
     conn.connect()
 
-    if conn.getResponseCode() == 200 then
+    local code = conn.getResponseCode()
+    if code == 200 then
       local ins = conn.getInputStream()
       local reader = BufferedReader(InputStreamReader(ins, "UTF-8"))
       local sb = StringBuilder()
@@ -82,16 +107,21 @@ local function fetchUrlText(urlStr)
       end
       reader.close()
       ins.close()
-      body = tostring(sb.toString())
+      conn.disconnect()
+      return tostring(sb.toString())
+    else
+      conn.disconnect()
+      error("HTTP Status: " .. tostring(code))
     end
-    conn.disconnect()
   end)
 
-  if body and body ~= "" then
-    return body
+  if ok3 and res3 and tostring(res3) ~= "" then
+    return tostring(res3), nil
+  elseif not ok3 and res3 then
+    lastErr = tostring(res3)
   end
 
-  return nil
+  return nil, lastErr or "Unknown network error"
 end
 
 -- Execute actual update download
@@ -190,7 +220,7 @@ local function promptUpdate(updateInfo)
   }
 
   d.setView(loadlayout(layout))
-  d.setButton("Update Now", function()
+  d.setPositiveButton("Update Now", function()
     d.dismiss()
     local filesToDownload = updateInfo.files
     if #filesToDownload == 0 then
@@ -199,7 +229,7 @@ local function promptUpdate(updateInfo)
     updater.performUpdate(filesToDownload, updateInfo.version_name)
   end)
 
-  d.setNeutralButton("Later", function()
+  d.setNegativeButton("Later", function()
     d.dismiss()
   end)
 
@@ -234,13 +264,16 @@ function updater.manualCheckForUpdate(callback)
   checkingDlg.setCancelable(false)
   checkingDlg.show()
 
-  local rawJson = fetchUrlText(updater.VERSION_URL)
+  local rawJson, fetchErr = fetchUrlText(updater.VERSION_URL)
 
   if checkingDlg then
     pcall(function() checkingDlg.dismiss() end)
   end
 
   if not rawJson then
+    if fetchErr then
+      Toast.makeText(activity or this, tostring(fetchErr), Toast.LENGTH_LONG).show()
+    end
     if callback then callback("error", nil) end
     return
   end

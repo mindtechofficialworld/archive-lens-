@@ -205,7 +205,8 @@ function updater.checkForUpdateAsync()
         local sb = luajava.bindClass("java.lang.StringBuilder")()
         local line = reader.readLine()
         while line ~= nil do
-          sb.append(line):append("\n")
+          sb.append(line)
+          sb.append("\n")
           line = reader.readLine()
         end
         reader.close()
@@ -258,7 +259,8 @@ function updater.manualCheckForUpdate(callback)
         local sb = luajava.bindClass("java.lang.StringBuilder")()
         local line = reader.readLine()
         while line ~= nil do
-          sb.append(line):append("\n")
+          sb.append(line)
+          sb.append("\n")
           line = reader.readLine()
         end
         reader.close()

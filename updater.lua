@@ -60,50 +60,61 @@ function updater.performUpdate(fileList, newVersionName)
 
     local total = #files
     local downloadedCount = 0
+    local failedList = ""
 
     for _, fileName in ipairs(files) do
       local fileUrl = rawBase .. fileName
       local localDest = installDir .. fileName
 
       local ok = false
+      local lastInfo = "unknown"
       local candidates = { fileUrl, rawBase .. "_" .. fileName }
       for _, tryUrl in ipairs(candidates) do
-        if not ok then
-          pcall(function()
-            local u = URL(tryUrl)
-            local conn = u.openConnection()
-            conn.setConnectTimeout(8000)
-            conn.setReadTimeout(8000)
-            conn.connect()
+        for attempt = 1, 2 do
+          if not ok then
+            local callOk, callErr = pcall(function()
+              local u = URL(tryUrl)
+              local conn = u.openConnection()
+              conn.setConnectTimeout(15000)
+              conn.setReadTimeout(15000)
+              conn.connect()
 
-            if conn.getResponseCode() == 200 then
-              local ins = conn.getInputStream()
-              local fos = FileOutputStream(File(localDest))
-              local buf = byte[8192]
-              local len = ins.read(buf)
-              while len ~= -1 do
-                fos.write(buf, 0, len)
-                len = ins.read(buf)
+              local rc = conn.getResponseCode()
+              lastInfo = "HTTP " .. tostring(rc)
+              if rc == 200 then
+                local ins = conn.getInputStream()
+                local fos = FileOutputStream(File(localDest))
+                local buf = byte[8192]
+                local len = ins.read(buf)
+                while len ~= -1 do
+                  fos.write(buf, 0, len)
+                  len = ins.read(buf)
+                end
+                fos.flush()
+                fos.close()
+                ins.close()
+                ok = true
               end
-              fos.flush()
-              fos.close()
-              ins.close()
-              ok = true
+              conn.disconnect()
+            end)
+            if not callOk then
+              lastInfo = tostring(callErr):sub(1, 120)
             end
-            conn.disconnect()
-          end)
+          end
         end
       end
 
       if ok then
         downloadedCount = downloadedCount + 1
+      else
+        failedList = failedList .. fileName .. " -> " .. lastInfo .. "\n"
       end
     end
 
-    call("onUpdateFinished", downloadedCount, total, vName)
+    call("onUpdateFinished", downloadedCount, total, vName, failedList)
   end, fileListStr, updater.RAW_BASE_URL, updater.INSTALL_DIR, progressDlg, newVersionName)
 
-  function onUpdateFinished(count, total, vName)
+  function onUpdateFinished(count, total, vName, failedList)
     if progressDlg then pcall(function() progressDlg.dismiss() end) end
     if count == total and total > 0 then
       local d = LuaDialog(activity or this)
@@ -112,7 +123,11 @@ function updater.performUpdate(fileList, newVersionName)
       d.setPositiveButton("OK", function() d.dismiss() end)
       d.show()
     else
-      Toast.makeText(activity or this, "Update failed or incomplete (" .. count .. "/" .. total .. " files)", Toast.LENGTH_LONG).show()
+      local d = LuaDialog(activity or this)
+      d.setTitle("Update failed or incomplete (" .. tostring(count) .. "/" .. tostring(total) .. " files)")
+      d.setMessage("These files could not be downloaded:\n\n" .. tostring(failedList))
+      d.setPositiveButton("OK", function() d.dismiss() end)
+      d.show()
     end
   end
 end

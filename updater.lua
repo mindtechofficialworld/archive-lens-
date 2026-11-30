@@ -11,9 +11,9 @@ import "com.androlua.*"
 
 local updater = {}
 
--- Current Local Version Settings (On GitHub release package: 1 / "1.0" so older users upgrade to 2 / "1.1")
-updater.CURRENT_VERSION_CODE = 1
-updater.CURRENT_VERSION_NAME = "1.0"
+-- Current Local Version Settings
+updater.CURRENT_VERSION_CODE = 2
+updater.CURRENT_VERSION_NAME = "1.1"
 
 -- GitHub Raw Endpoints
 updater.RAW_BASE_URL = "https://raw.githubusercontent.com/mindtechofficialworld/archive-lens-/main/"

@@ -1,1 +1,359 @@
-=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
+require "import"
+import "android.widget.*"
+import "android.view.*"
+import "android.net.ConnectivityManager"
+import "android.content.Context"
+import "java.io.File"
+import "java.io.FileOutputStream"
+import "java.net.HttpURLConnection"
+import "java.net.URL"
+import "com.androlua.*"
+
+local updater = {}
+
+-- Current Local Version Settings
+updater.CURRENT_VERSION_CODE = 2
+updater.CURRENT_VERSION_NAME = "1.1"
+
+-- GitHub Raw Endpoints
+updater.RAW_BASE_URL = "https://raw.githubusercontent.com/mindtechofficialworld/archive-lens-/main/"
+updater.VERSION_URL = updater.RAW_BASE_URL .. "version.txt"
+
+-- Destination Directory on Device
+updater.INSTALL_DIR = "/storage/emulated/0/解说/Tools/Archive lens/"
+
+-- Ensure tool directory is in Lua package.path
+pcall(function()
+  local dirPath = updater.INSTALL_DIR:gsub("/+$", "")
+  local extraPaths = dirPath .. "/?.lua;" .. dirPath .. "/?/init.lua;"
+  if not tostring(package.path):find(dirPath, 1, true) then
+    package.path = extraPaths .. tostring(package.path)
+  end
+end)
+
+local function cleanFileName(name)
+  local s = tostring(name or "")
+  s = s:gsub("\226\128\139", "")
+  s = s:gsub("^%s+", ""):gsub("%s+$", "")
+  return s
+end
+
+-- Check Active Internet Connection (Mobile Data or Wi-Fi)
+function updater.isInternetAvailable()
+  local isConnected = false
+  pcall(function()
+    local ctx = activity or this
+    local cm = ctx.getSystemService(Context.CONNECTIVITY_SERVICE)
+    local netInfo = cm.getActiveNetworkInfo()
+    if netInfo and netInfo.isConnected() then
+      isConnected = true
+    end
+  end)
+  return isConnected
+end
+
+-- Execute actual update download in thread
+function updater.performUpdate(fileList, newVersionName)
+  local progressDlg = LuaDialog(activity or this)
+  progressDlg.setTitle("Updating Archive Lens")
+  progressDlg.setMessage("Downloading updated files from GitHub...\nPlease wait.")
+  progressDlg.setCancelable(false)
+  progressDlg.show()
+
+  local cleanedList = {}
+  for _, f in ipairs(fileList or {}) do
+    local cf = cleanFileName(f)
+    if cf ~= "" then
+      table.insert(cleanedList, cf)
+    end
+  end
+  if #cleanedList == 0 then
+    cleanedList = { "main.lua", "utils.lua", "about.lua", "browser.lua", "file_ops.lua", "viewer.lua", "updater.lua" }
+  end
+
+  local fileListStr = table.concat(cleanedList, ",")
+
+  thread(function(filesStr, rawBase, installDir, pDlg, vName)
+    require "import"
+    import "java.io.File"
+    import "java.io.FileOutputStream"
+    import "java.net.URL"
+    import "android.widget.Toast"
+
+    local function stripZwsp(str)
+      return tostring(str or ""):gsub("\226\128\139", ""):gsub("^%s+", ""):gsub("%s+$", "")
+    end
+
+    local files = {}
+    for f in tostring(filesStr):gmatch("[^,]+") do
+      local cf = stripZwsp(f)
+      if cf ~= "" then
+        table.insert(files, cf)
+      end
+    end
+
+    local total = #files
+    local downloadedCount = 0
+    local failedList = ""
+
+    for _, fileName in ipairs(files) do
+      local fileUrl = rawBase .. fileName
+      local localDest = installDir .. fileName
+
+      local ok = false
+      local lastInfo = "unknown"
+      local candidates = { fileUrl, rawBase .. "_" .. fileName }
+      for _, tryUrl in ipairs(candidates) do
+        for attempt = 1, 2 do
+          if not ok then
+            local callOk, callErr = pcall(function()
+              local u = URL(tryUrl)
+              local conn = u.openConnection()
+              conn.setConnectTimeout(15000)
+              conn.setReadTimeout(15000)
+              conn.connect()
+
+              local rc = conn.getResponseCode()
+              lastInfo = "HTTP " .. tostring(rc)
+              if rc == 200 then
+                local ins = conn.getInputStream()
+                local outFile = File(localDest)
+                local parentDir = outFile.getParentFile()
+                if parentDir and not parentDir.exists() then
+                  parentDir.mkdirs()
+                end
+                local fos = FileOutputStream(outFile)
+                local buf = byte[8192]
+                local len = ins.read(buf)
+                while len ~= -1 do
+                  fos.write(buf, 0, len)
+                  len = ins.read(buf)
+                end
+                fos.flush()
+                fos.close()
+                ins.close()
+                ok = true
+              end
+              conn.disconnect()
+            end)
+            if not callOk then
+              lastInfo = tostring(callErr):sub(1, 120)
+            end
+          end
+        end
+      end
+
+      if ok then
+        downloadedCount = downloadedCount + 1
+      else
+        failedList = failedList .. fileName .. " -> " .. lastInfo .. "\n"
+      end
+    end
+
+    call("onUpdateFinished", downloadedCount, total, vName, failedList)
+  end, fileListStr, updater.RAW_BASE_URL, updater.INSTALL_DIR, progressDlg, newVersionName)
+
+  function onUpdateFinished(count, total, vName, failedList)
+    if progressDlg then pcall(function() progressDlg.dismiss() end) end
+    if count == total and total > 0 then
+      local d = LuaDialog(activity or this)
+      d.setTitle("Update Successful")
+      d.setMessage("Archive Lens has been updated to version " .. tostring(vName) .. " successfully!\n\nPlease close and reopen the tool to apply changes.")
+      d.setPositiveButton("OK", function() d.dismiss() end)
+      d.show()
+    else
+      local d = LuaDialog(activity or this)
+      d.setTitle("Update failed or incomplete (" .. tostring(count) .. "/" .. tostring(total) .. " files)")
+      d.setMessage("These files could not be downloaded:\n\n" .. tostring(failedList))
+      d.setPositiveButton("OK", function() d.dismiss() end)
+      d.show()
+    end
+  end
+end
+
+-- Parse key=value fields from version.txt without external libraries
+local function parseJson(raw)
+  if not raw then return nil end
+  raw = raw:gsub("^\239\187\191", "")
+
+  local data = {}
+  for line in raw:gmatch("[^\r\n]+") do
+    local k, v = line:match("^%s*([%w_]+)%s*=%s*(.-)%s*$")
+    if k then data[k] = v end
+  end
+
+  local code = data["version_code"] and data["version_code"]:match("(%d+)")
+  local name = data["version_name"]
+  local cl = data["changelog"]
+  if cl then cl = cl:gsub("\\n", "\n") end
+
+  local files = {}
+  if data["files"] then
+    for f in data["files"]:gmatch("[^,]+") do
+      f = cleanFileName(f)
+      if f ~= "" then
+        table.insert(files, f)
+      end
+    end
+  end
+
+  if code and name and name ~= "" then
+    return {
+      version_code = tonumber(code),
+      version_name = name,
+      changelog = cl or "No details available.",
+      files = files
+    }
+  end
+  return nil
+end
+
+-- Prompt Dialog for Automatic Startup Update
+local function promptUpdate(updateInfo)
+  local d = LuaDialog(activity or this)
+  d.setTitle("Update Available (v" .. updateInfo.version_name .. ")")
+
+  local layout = {
+    LinearLayout,
+    orientation = "vertical",
+    padding = "16dp",
+    {
+      TextView,
+      text = "A new version of Archive Lens is available!\n\nChangelog:\n" .. updateInfo.changelog,
+      textSize = "14sp",
+      focusable = true,
+      layout_marginBottom = "14dp"
+    }
+  }
+
+  d.setView(loadlayout(layout))
+  d.setPositiveButton("Update Now", function()
+    d.dismiss()
+    local filesToDownload = updateInfo.files
+    if #filesToDownload == 0 then
+      filesToDownload = { "main.lua", "utils.lua", "about.lua", "browser.lua", "file_ops.lua", "viewer.lua", "updater.lua" }
+    end
+    updater.performUpdate(filesToDownload, updateInfo.version_name)
+  end)
+
+  d.setNegativeButton("Later", function()
+    d.dismiss()
+  end)
+
+  d.show()
+end
+
+-- Asynchronous Background Check at Startup (Silent if offline)
+function updater.checkForUpdateAsync()
+  if not updater.isInternetAvailable() then
+    return
+  end
+
+  thread(function(versionUrl)
+    require "import"
+    import "java.net.URL"
+    local raw = nil
+    pcall(function()
+      local u = URL(versionUrl)
+      local conn = u.openConnection()
+      conn.setConnectTimeout(3000)
+      conn.setReadTimeout(3000)
+      conn.setRequestMethod("GET")
+      conn.connect()
+      if conn.getResponseCode() == 200 then
+        local ins = conn.getInputStream()
+        local reader = luajava.bindClass("java.io.BufferedReader")(luajava.bindClass("java.io.InputStreamReader")(ins, "UTF-8"))
+        local sb = luajava.bindClass("java.lang.StringBuilder")()
+        local line = reader.readLine()
+        while line ~= nil do
+          sb.append(line)
+          sb.append("\n")
+          line = reader.readLine()
+        end
+        reader.close()
+        ins.close()
+        raw = tostring(sb.toString())
+      end
+      conn.disconnect()
+    end)
+
+    if raw then
+      call("onVersionReceived", raw)
+    end
+  end, updater.VERSION_URL)
+
+  function onVersionReceived(rawJson)
+    local info = parseJson(rawJson)
+    if info and info.version_code and info.version_code ~= updater.CURRENT_VERSION_CODE then
+      promptUpdate(info)
+    end
+  end
+end
+
+-- Manual Check For Update (Called from About & Support Button)
+function updater.manualCheckForUpdate(callback)
+  if not updater.isInternetAvailable() then
+    if callback then callback("no_internet", nil) end
+    return
+  end
+
+  local checkingDlg = LuaDialog(activity or this)
+  checkingDlg.setTitle("Checking for Updates")
+  checkingDlg.setMessage("Connecting to GitHub server...\nPlease wait.")
+  checkingDlg.setCancelable(false)
+  checkingDlg.show()
+
+  thread(function(versionUrl)
+    require "import"
+    import "java.net.URL"
+    local raw = nil
+    pcall(function()
+      local u = URL(versionUrl)
+      local conn = u.openConnection()
+      conn.setConnectTimeout(4000)
+      conn.setReadTimeout(4000)
+      conn.setRequestMethod("GET")
+      conn.connect()
+      if conn.getResponseCode() == 200 then
+        local ins = conn.getInputStream()
+        local reader = luajava.bindClass("java.io.BufferedReader")(luajava.bindClass("java.io.InputStreamReader")(ins, "UTF-8"))
+        local sb = luajava.bindClass("java.lang.StringBuilder")()
+        local line = reader.readLine()
+        while line ~= nil do
+          sb.append(line)
+          sb.append("\n")
+          line = reader.readLine()
+        end
+        reader.close()
+        ins.close()
+        raw = tostring(sb.toString())
+      end
+      conn.disconnect()
+    end)
+
+    call("onManualCheckFinished", raw)
+  end, updater.VERSION_URL)
+
+  function onManualCheckFinished(rawJson)
+    if checkingDlg then pcall(function() checkingDlg.dismiss() end) end
+
+    if not rawJson then
+      if callback then callback("error", nil) end
+      return
+    end
+
+    local info = parseJson(rawJson)
+    if not info or not info.version_code then
+      if callback then callback("error", nil) end
+      return
+    end
+
+    if info.version_code ~= updater.CURRENT_VERSION_CODE then
+      if callback then callback("update_available", info) end
+    else
+      if callback then callback("up_to_date", info) end
+    end
+  end
+end
+
+return updater

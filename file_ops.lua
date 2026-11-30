@@ -1,1 +1,598 @@
-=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
+require "import"
+import "android.widget.*"
+import "android.view.*"
+import "android.content.Intent"
+import "android.net.Uri"
+import "android.media.MediaScannerConnection"
+import "java.io.File"
+import "java.io.FileOutputStream"
+import "java.io.InputStream"
+import "java.util.zip.ZipFile"
+import "java.util.zip.ZipOutputStream"
+import "java.util.zip.ZipEntry"
+import "java.util.ArrayList"
+import "com.androlua.*"
+
+local file_ops = {}
+local utils = require "utils"
+
+-- Variables for Save As operation
+local saveAsArchivePath = nil
+local saveAsCurrentList = nil
+local saveAsOnSuccessCallback = nil
+
+-- Open single file with system apps (Open With)
+function file_ops.openSingleFile(archivePath, entryName)
+  local ok, err = pcall(function()
+    local zf = ZipFile(archivePath)
+    local entry = zf.getEntry(entryName)
+
+    if not entry or entry.isDirectory() then
+      zf.close()
+      utils.showMessage("Open File", "This entry cannot be opened.")
+      return
+    end
+
+    local previewDir = File("/storage/emulated/0/Download/Archive Lens/temp_preview")
+    if not previewDir.exists() then
+      previewDir.mkdirs()
+    end
+
+    local fileName = File(entryName).getName()
+    local outFile = File(previewDir, fileName)
+
+    local ins = zf.getInputStream(entry)
+    local out = FileOutputStream(outFile)
+    local buf = byte[8192]
+    local len = ins.read(buf)
+
+    while len > 0 do
+      out.write(buf, 0, len)
+      len = ins.read(buf)
+    end
+
+    out.close()
+    ins.close()
+    zf.close()
+
+    local ctx = activity or this
+    pcall(function()
+      MediaScannerConnection.scanFile(ctx, {tostring(outFile.getAbsolutePath())}, nil, nil)
+    end)
+
+    local uri = Uri.fromFile(outFile)
+    local intent = Intent(Intent.ACTION_VIEW)
+    
+    local MimeTypeMap = luajava.bindClass("android.webkit.MimeTypeMap")
+    local extension = fileName:match("%.([^%.]+)$")
+    local mimeType = "*/*"
+
+    if extension then
+      local guessedType = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension:lower())
+      if guessedType then
+        mimeType = tostring(guessedType)
+      end
+    end
+
+    intent.setDataAndType(uri, mimeType)
+    intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    intent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+    local chooser = Intent.createChooser(intent, "Open With")
+    chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    ctx.startActivity(chooser)
+  end)
+
+  if not ok then
+    utils.showMessage(
+      "Open File Failed",
+      "The file could not be opened. A compatible app may not be installed.\n\nDetails: " .. tostring(err)
+    )
+  end
+end
+
+-- Share selected files via Android Share Dialog
+function file_ops.shareSelectedFiles(archivePath, itemsList)
+  local ok, err = pcall(function()
+    local ctx = activity or this
+    local previewDir = File("/storage/emulated/0/Download/Archive Lens/temp_preview")
+    if not previewDir.exists() then
+      previewDir.mkdirs()
+    end
+
+    local zf = ZipFile(archivePath)
+    local uris = ArrayList()
+    local buf = byte[8192]
+
+    for _, item in ipairs(itemsList) do
+      if item.selected then
+        if item.isDir then
+          local folderPrefix = item.folderPath or (item.name .. "/")
+          local entries = zf.entries()
+          while entries.hasMoreElements() do
+            local e = entries.nextElement()
+            local ename = tostring(e.getName())
+            if ename:sub(1, #folderPrefix) == folderPrefix and not e.isDirectory() then
+              local outFile = File(previewDir, File(ename).getName())
+              local ins = zf.getInputStream(e)
+              local out = FileOutputStream(outFile)
+              local len = ins.read(buf)
+              while len > 0 do
+                out.write(buf, 0, len)
+                len = ins.read(buf)
+              end
+              out.close()
+              ins.close()
+              uris.add(Uri.fromFile(outFile))
+            end
+          end
+        else
+          local entryPath = item.fullPath or item.name
+          local entry = zf.getEntry(entryPath)
+          if entry then
+            local outFile = File(previewDir, File(item.name).getName())
+            local ins = zf.getInputStream(entry)
+            local out = FileOutputStream(outFile)
+            local len = ins.read(buf)
+            while len > 0 do
+              out.write(buf, 0, len)
+              len = ins.read(buf)
+            end
+            out.close()
+            ins.close()
+            uris.add(Uri.fromFile(outFile))
+          end
+        end
+      end
+    end
+    zf.close()
+
+    if uris.size() == 0 then
+      local intent = Intent(Intent.ACTION_SEND)
+      intent.setType("*/*")
+      intent.putExtra(Intent.EXTRA_STREAM, Uri.fromFile(File(archivePath)))
+      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      local chooser = Intent.createChooser(intent, "Share Archive")
+      chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      ctx.startActivity(chooser)
+      return
+    end
+
+    local intent
+    if uris.size() == 1 then
+      intent = Intent(Intent.ACTION_SEND)
+      intent.setType("*/*")
+      intent.putExtra(Intent.EXTRA_STREAM, uris.get(0))
+    else
+      intent = Intent(Intent.ACTION_SEND_MULTIPLE)
+      intent.setType("*/*")
+      intent.putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+    end
+    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+
+    local chooser = Intent.createChooser(intent, "Share Files")
+    chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    ctx.startActivity(chooser)
+  end)
+
+  if not ok then
+    utils.showMessage("Share Error", "Could not share files: " .. tostring(err))
+  end
+end
+
+-- Extract selected files to chosen folder (Save As or Default Extract)
+function file_ops.extractSelectedFilesTo(archivePath, itemsList, targetDirPath, callback)
+  local ok, err = pcall(function()
+    local zf = ZipFile(archivePath)
+    local destDir = File(targetDirPath)
+    if not destDir.exists() then
+      destDir.mkdirs()
+    end
+
+    local buf = byte[8192]
+
+    for _, item in ipairs(itemsList) do
+      if item.selected and item.name ~= "Archive is empty." and item.name ~= "No result found." then
+        local entryPath = item.fullPath or item.folderPath or item.name
+        
+        if item.isDir then
+          local folderPrefix = item.folderPath or (entryPath .. "/")
+          local entries = zf.entries()
+          while entries.hasMoreElements() do
+            local e = entries.nextElement()
+            local ename = tostring(e.getName())
+            if ename:sub(1, #folderPrefix) == folderPrefix then
+              local outFile = File(destDir, ename)
+              if e.isDirectory() then
+                if not outFile.exists() then outFile.mkdirs() end
+              else
+                local parent = outFile.getParentFile()
+                if parent and not parent.exists() then parent.mkdirs() end
+                local ins = zf.getInputStream(e)
+                local out = FileOutputStream(outFile)
+                local len = ins.read(buf)
+                while len > 0 do
+                  out.write(buf, 0, len)
+                  len = ins.read(buf)
+                end
+                out.close()
+                ins.close()
+              end
+            end
+          end
+        else
+          local entry = zf.getEntry(entryPath)
+          if entry then
+            local outFile = File(destDir, item.name)
+            local parentFolder = outFile.getParentFile()
+            if parentFolder and not parentFolder.exists() then
+              parentFolder.mkdirs()
+            end
+
+            local ins = zf.getInputStream(entry)
+            local out = FileOutputStream(outFile)
+            local len = ins.read(buf)
+            while len > 0 do
+              out.write(buf, 0, len)
+              len = ins.read(buf)
+            end
+            out.close()
+            ins.close()
+          end
+        end
+      end
+    end
+
+    zf.close()
+
+    pcall(function()
+      local ctx = activity or this
+      MediaScannerConnection.scanFile(ctx, {tostring(destDir.getAbsolutePath())}, nil, nil)
+    end)
+
+    return tostring(destDir.getAbsolutePath())
+  end)
+
+  if ok then
+    utils.showMessage(
+      "Extract Success",
+      "Selected files saved successfully to:\n" .. tostring(err),
+      callback
+    )
+  else
+    utils.showMessage(
+      "Extraction Failed",
+      "Could not save files:\n" .. tostring(err),
+      callback
+    )
+  end
+end
+
+-- Convert Tree URI from default file manager to local storage path
+local function treeUriToPath(uri)
+  local path = nil
+  pcall(function()
+    local DocumentsContract = luajava.bindClass("android.provider.DocumentsContract")
+    local docId = tostring(DocumentsContract.getTreeDocumentId(uri))
+    local vol, rest = docId:match("^(.-):(.*)$")
+    if vol == "primary" then
+      if rest and rest ~= "" then
+        path = "/storage/emulated/0/" .. rest
+      else
+        path = "/storage/emulated/0"
+      end
+    end
+  end)
+  if path then return path end
+
+  pcall(function()
+    local decoded = Uri.decode(tostring(uri))
+    local vol, rest = decoded:match("tree/([^:]+):?(.*)$")
+    if vol == "primary" then
+      if rest and rest ~= "" then
+        path = "/storage/emulated/0/" .. rest
+      else
+        path = "/storage/emulated/0"
+      end
+    end
+  end)
+  if path then return path end
+
+  return "/storage/emulated/0/Download"
+end
+
+-- Start Save As System Folder Picker
+function file_ops.startSaveAs(archivePath, currentList, callback)
+  saveAsArchivePath = archivePath
+  saveAsCurrentList = currentList
+  saveAsOnSuccessCallback = callback
+
+  local Intent = luajava.bindClass("android.content.Intent")
+  local intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+  intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+  intent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+
+  local ctx = activity or this
+  local ok, err = pcall(function()
+    ctx.startActivityForResult(intent, 4412)
+  end)
+
+  if not ok then
+    utils.showMessage(
+      "File Manager",
+      "Could not open default file manager:\n" .. tostring(err)
+    )
+  end
+end
+
+-- Handle Result from Save As Picker (Request Code 4412)
+function file_ops.handleFolderPickerResult(treeUri)
+  if treeUri and saveAsArchivePath and saveAsCurrentList then
+    local targetFolder = treeUriToPath(treeUri)
+    file_ops.extractSelectedFilesTo(saveAsArchivePath, saveAsCurrentList, targetFolder, function()
+      if saveAsOnSuccessCallback then
+        saveAsOnSuccessCallback()
+      end
+    end)
+  end
+end
+
+-- Safely rename an entry or folder inside the archive
+function file_ops.renameZipEntry(archivePath, oldName, newName, isDir, callback)
+  local ok, err = pcall(function()
+    local srcFile = File(archivePath)
+    local tmpFile = File(archivePath .. ".tmp")
+
+    local zf = ZipFile(archivePath)
+    local entries = zf.entries()
+    local zos = ZipOutputStream(FileOutputStream(tmpFile))
+    local buf = byte[8192]
+
+    while entries.hasMoreElements() do
+      local entry = entries.nextElement()
+      local ename = entry.getName()
+      local targetName = ename
+
+      if isDir then
+        if ename:sub(1, #oldName) == oldName then
+          targetName = newName .. ename:sub(#oldName + 1)
+        end
+      else
+        if ename == oldName then
+          targetName = newName
+        end
+      end
+
+      local newEntry = ZipEntry(targetName)
+      zos.putNextEntry(newEntry)
+      if not entry.isDirectory() then
+        local ins = zf.getInputStream(entry)
+        local len = ins.read(buf)
+        while len > 0 do
+          zos.write(buf, 0, len)
+          len = ins.read(buf)
+        end
+        ins.close()
+      end
+      zos.closeEntry()
+    end
+    zf.close()
+    zos.close()
+
+    srcFile.delete()
+    tmpFile.renameTo(srcFile)
+  end)
+
+  if ok then
+    utils.showMessage("Success", "Renamed successfully.", callback)
+  else
+    utils.showMessage("Rename Failed", "Could not rename:\n" .. tostring(err), callback)
+  end
+end
+
+-- Rename dialog box (Handles both files and folders)
+function file_ops.showRenameDialog(archivePath, oldFullName, isDir, callback)
+  local rawName = oldFullName
+  if isDir and rawName:sub(-1) == "/" then
+    rawName = rawName:sub(1, -2)
+  end
+
+  local oldDisplayName = File(rawName).getName()
+  local dirPrefix = ""
+  local lastSlash = rawName:match("^(.*)/[^/]+$")
+  if lastSlash then
+    dirPrefix = lastSlash .. "/"
+  end
+
+  local baseName = oldDisplayName
+  local ext = ""
+
+  if not isDir then
+    local b, e = oldDisplayName:match("^(.*)%.([^%.]+)$")
+    if b and b ~= "" then
+      baseName = b
+      ext = e
+    end
+  end
+
+  local renDlg = LuaDialog()
+  renDlg.setTitle(isDir and "Rename Folder" or "Rename File")
+
+  local renLayout = {
+    LinearLayout,
+    orientation = "vertical",
+    padding = "16dp",
+    layout_width = "match_parent",
+    layout_height = "wrap_content",
+    {
+      TextView,
+      text = (not isDir and ext ~= "") and ("Enter name (." .. ext .. " will be preserved):") or "Enter name:",
+      textSize = "13sp",
+      layout_marginBottom = "6dp"
+    },
+    {
+      EditText,
+      id = "ren_input",
+      text = baseName,
+      singleLine = true,
+      layout_width = "match_parent",
+      layout_height = "wrap_content"
+    }
+  }
+
+  renDlg.setView(loadlayout(renLayout))
+
+  renDlg.setButton("Rename", function()
+    local newBaseName = tostring(ren_input.text):match("^%s*(.-)%s*$")
+    if newBaseName == "" then
+      renDlg.dismiss()
+      return
+    end
+    renDlg.dismiss()
+    local finalName = newBaseName
+    if not isDir and ext ~= "" then
+      finalName = newBaseName .. "." .. ext
+    end
+    if isDir then
+      finalName = finalName .. "/"
+    end
+    local newFullName = dirPrefix .. finalName
+    file_ops.renameZipEntry(archivePath, oldFullName, newFullName, isDir, callback)
+  end)
+
+  renDlg.setNeutralButton("Cancel", function()
+    renDlg.dismiss()
+  end)
+
+  renDlg.show()
+end
+
+-- Safely delete selected entries from archive
+function file_ops.deleteSelectedEntries(archivePath, toDeleteItems, callback)
+  local ok, err = pcall(function()
+    local srcFile = File(archivePath)
+    local tmpFile = File(archivePath .. ".tmp")
+
+    local zf = ZipFile(archivePath)
+    local entries = zf.entries()
+    local zos = ZipOutputStream(FileOutputStream(tmpFile))
+    local buf = byte[8192]
+
+    while entries.hasMoreElements() do
+      local entry = entries.nextElement()
+      local ename = entry.getName()
+      local shouldDelete = false
+
+      for _, delItem in ipairs(toDeleteItems) do
+        if delItem.isDir then
+          local folderPrefix = delItem.folderPath or (delItem.name .. "/")
+          if ename:sub(1, #folderPrefix) == folderPrefix then
+            shouldDelete = true
+            break
+          end
+        else
+          local filePath = delItem.fullPath or delItem.name
+          if ename == filePath then
+            shouldDelete = true
+            break
+          end
+        end
+      end
+
+      if not shouldDelete then
+        local newEntry = ZipEntry(ename)
+        zos.putNextEntry(newEntry)
+        if not entry.isDirectory() then
+          local ins = zf.getInputStream(entry)
+          local len = ins.read(buf)
+          while len > 0 do
+            zos.write(buf, 0, len)
+            len = ins.read(buf)
+          end
+          ins.close()
+        end
+        zos.closeEntry()
+      end
+    end
+    zf.close()
+    zos.close()
+
+    srcFile.delete()
+    tmpFile.renameTo(srcFile)
+  end)
+
+  if ok then
+    utils.showMessage("Deleted", "Selected item(s) deleted successfully.", callback)
+  else
+    utils.showMessage("Delete Failed", "Could not delete:\n" .. tostring(err), callback)
+  end
+end
+
+-- Extract all archive entries to default Download/Archive Lens folder
+function file_ops.extractAllFiles(archivePath, callback)
+  local ok, err = pcall(function()
+    local zf = ZipFile(archivePath)
+    local entries = zf.entries()
+
+    local destDir = File("/storage/emulated/0/Download/Archive Lens")
+    if not destDir.exists() then
+      destDir.mkdirs()
+    end
+
+    local buf = byte[8192]
+
+    while entries.hasMoreElements() do
+      local entry = entries.nextElement()
+      local entryName = tostring(entry.getName())
+      local outFile = File(destDir, entryName)
+
+      if entry.isDirectory() then
+        if not outFile.exists() then
+          outFile.mkdirs()
+        end
+      else
+        local parentFolder = outFile.getParentFile()
+        if parentFolder and not parentFolder.exists() then
+          parentFolder.mkdirs()
+        end
+
+        local ins = zf.getInputStream(entry)
+        local out = FileOutputStream(outFile)
+        local len = ins.read(buf)
+        while len > 0 do
+          out.write(buf, 0, len)
+          len = ins.read(buf)
+        end
+        out.close()
+        ins.close()
+      end
+    end
+
+    zf.close()
+
+    pcall(function()
+      local ctx = activity or this
+      MediaScannerConnection.scanFile(ctx, {tostring(destDir.getAbsolutePath())}, nil, nil)
+    end)
+
+    return tostring(destDir.getAbsolutePath())
+  end)
+
+  if ok then
+    utils.showMessage(
+      "Extract Success",
+      "Files extracted successfully to:\n" .. tostring(err),
+      callback
+    )
+  else
+    utils.showMessage(
+      "Extraction Failed",
+      "Could not extract files:\n" .. tostring(err),
+      callback
+    )
+  end
+end
+
+return file_ops

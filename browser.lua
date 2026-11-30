@@ -1,1 +1,304 @@
-=IBZnSEtQHN17UFQgcEoh2XsAvhaipMwzrfnTOAwAODqsaIvCysSllLLFk8yt8oGAACU9Jj5STPrY2ovtB+axrrXB0IFRHS1iQHCIRcFP/FV3qy3tcgQ+hHZEmdPaDT65q4AqCAEhOqdSpBEFaAhWMUv86rTUtZez2YysjCqx6gh+eZtQv/TKDEQD5/aeSNZeidcC635LCKhFp1/cnfwF7VQVTB0oVmX+C9oPNeb3Xb/pU2GyIdEyfl9EVFAF7udzDmsLT3ubKZNUarJ5P6Nl/uc3G2fdSm16MYxdFin6U0a0btDCR/dQcMUwVPud6kH+qnjJ5aRMBsOm0gsUJGgjcDo75iAPSwu5QbT5X6krkwI2Jr+/oyGzEJrRv8ODuLzgB8A22voMqsbo3BkrpiNzrfMaWAnMWmDwdgzv4kr2n9UF9d8ABHMPZuLQvie67D0H79njY6EUw1t8K6txtVaN/NQgWP1DtFQbtbdzTBpAnIFhxa97sfJa4BEToI3cuTVi4F9Z4CmUwFvAMjsmQbkD8Aa7vpsk/9ME6D/gH2Cxu0Eqhi3iJCQsD3P5ifmtfibh4LIti5YO5s3EmNTVZdg/VKeyvhljd2cdffY9DU6ZYOSTnxbp6maurraTOU/CnzpmTIhyvG5fdXEOCXvY3j0pMDCgxuadvuPBg7NXgiDXJx1PM3b44MMqB7xrWzKW2XUVNxQH2I29TCRIkVh5b/byBOQTnlcrdyv6+5kAe79zWah6gQdJRsT3qjTqZ7THsr5FF/ik4K2iPc9sXPEXfwJGNnnmOHJMSmp9jitK6Xn380G9hEYfcvEDK7L9wOEZfx8ApEZSOlMhcuYWShMi7jouy4MNnrUVbKMkj4MEoIyvYiv5Akb8qtLFrTfx4yMGzCgWyekHEZqbBqdwKF0wRR95ieE7suL1JCjCCGAuYSPv7y7Te6o+FBQpFDvXmW6GzCBVyIQ40Zaj6Vho5tDkZI9YhEcMMsld4Ys87vB5/POIwfUT1B8JVgtgsLxzNGnZQHDMZYMPSLIQjZyRA6VehRUNLDA8IFWwxqxLKuMpHlJ+J+o/A36EbUTp/GHf7Vfy7mHfmeP7DY9W5/k/VOX5ds0SwEbrInc0M8qLolP9TmTvkZfT52JLpmlmbsmGVboozJ8d4NN22x/b+yrQcApNBSqozvac16MJ7xopTBPUoAnN1FukcSDFZSpdd0CGg336qi/WMCsgEieaf8IpxrP7bis2BDNOSaBoZ3uEca2iG/OPVBl601VwYU0c6TZTj6FTbFtLnfAvnsN8GeL4iTrz1xfgopiK/eA2pKpLlUgnL7zozkJyr+ckKpzIZdfAYcDZO233bBe9ceWLvEXyogi3KtXZJqAInrwltBDk6Vd5JTkhyOElssxVYHdNNsmdz6tXhzWUfNx48AuIj71N4BvvY01VFRH2h7uqBCl6T1F5n9Z20HAHyto5SuTHJM6puzP2c/D53dra95sqBi50Jq2epeXTt/phE1D6bZrYQ6fs5WSHgnm8+eiSUod9HPX3bDjHgJfqAkrl0smdZUqiywf8CpFj0AvfmM0+mAFOJ7JNpP2Y1EN7pMn2GI99tr6TlAWkBgeGD2FkOPJ0vvkPg+bJ1sEycq6Z6xsKqmGxaFY4zKVRMPyIE0wvBHXe7c3Kf9mZoMWDfObFGGME/qcVDL6AH+Jy1KX0LnGGwrW8y/6J8brCiZHqbnKAvkhdHdgq/KvQL9zw5YGnr8KAtoLqqTzhzalgvVlNVVCcp6HaXDOd9bnsHkuEFZJ3tbjxMgqMPTTLFZ0DGj0KN+LfCjbZ3RwDy2E2kfM/9GyURdryi13/tUNoJPCBRsrb4/6iS9lZMrvMMyvB6ctzRVw1WK8h45rNFLmQZGzSreKT8HGhG1+iv/5XdqWW66MfGEZopepmyVhH0QBGRITHbvDQ+vP5XWt+9yT5NFzwchd2g+nP2ttngo842go4O3U19dOjcPuu5CDBN2I1UyW5xst5ong66ki0pFL6FrIe41I5QmM1w4MlyroM7n3TOkSCbyz1zrdGdQ9vNuQj6HU8eEUQG+aln91tdx2Ay7spB10Bauc/BHSnGBfjKqUI1fYVEEOxPHz23HhKrFnUkPcN19uJpEQX7l0U2Pl1W31WXA5ZvMxLT0Hr758kh7BZZSisFjxHL0h9lD0I5cFWb8INEpjbVNAhkBYTf04wmp9rMcWFSJ14yCmTgHfxw9qZEzYQwkQmQL9+fmFlIp2hEU0bDt10g0ZvkptfJur9A7xrGYXTROHKmFw8MN4H7+qTONFX7l17cNRTk9UYMtOV6SetlLNBN/0lskFHDXfiPutkKbNFkdFy9ZpwVNz0NnYYOVURi7hd1FRKsylS+cJPu6wyYGIyg3E2mlxxVYyc3QdRdcBcstKTQO45Ra1VLRuozkYFbIJGmgYEIlFNot8dPPcx3cJXVhr93wDfZHbTjtNGNbbw7t7OOU0TqipMT9iIRHX+isdX3CW42VyrkMk/et3JQs3QNQF7vlgDW3es/goC4fRRv6ggJfqM1iKfkrpynwk2QAlq3d52K8E1W4LaOCt+S3L1eQh7kGg1rA3DPikcR+PymjjFwwqELAovvKDIMcJw8uvyug40vdI4CG9e0739F1P4B+u5eYHxijWZ01oE652B/yx65ITaju3tyWyH4UP6Kv5QJQTJVIkTQZzrZNrRdONyzSvQRPs5Iun53FdHk4e0DhiTUXKHUL++/KW/4xZDQ1xRW5YcVkpeXE7bWMbqSiwS0GAYSAvNzzY9fyTA9N3sfswqkY/Agz93B7L8bhVtPD0KUxkBnmCahwXajahJz06jkrwygunxCcUhQZkLQQnVeGctvqKC9RspLLryELqAoNL9Lfb799UhEZxJhFBHUwf0GwG7OeaxIfcKQ6IoshaHXD6bdl9t+BTW7y0TwjAhlQKRJ0TI5bh0Mutpu5AQ7FZIvweNzpGmKF0XGES+3WBTWAQmtAOzxIVFZKYD7EZ3BE4MtTVwKU1AFdBjXm9Dvssx5i7DWksCMEJhJKEbHd36GRj8r7Q0MyUArt4LySzve1M5cjXyBPUb7Qh3YAS5OJGXXkEkEzOLBPdCCtiKkFg9s9kWaR9ADsYUYcASXIYbwaFu8ObH4lYaoFbJy5yVlP1oqhAl8G33p0x78MyW6bgCKoCH+os6PGOTySg6+s2y3XPeJOp3wj79ODJk4No4T6SweqPFYI0V0CLhqe4rRDkc7RqLkJEJGGOL55+vVmCZ5fSm7tlI2KsIhBfl3CPvAKrwo5XtM/+fpkIrXCxXocjO+RgjpL5iQtf3FcYJXedrw9/Pmb1lNPhbMziRVMdFTHp2ZFbyiuMeGGyJy6eLJFWM6pqy8bD1G3PAKye9DoxuZK4zBkrE8lbEAJxG1+6/CiB5tz2BG3r2W/BVlP4KOf5WFVPlv+R++jjBebfZrFLUJKLD6W60Q9WTu04QVbdGMrFclRjWvIMmQxYZpfZHMz0LlNzn99i8h5KrJhsMbUcl9zjl0actOL6OvYs79VU/fDY38SyMhhnF/CY9PHIp/wRGIGCUZRHqPus7q5EVAwcFrs2TZpG0ZcKcgk+UaUH0OCXxPcoAFqmHwWqrYp+RvR77mVsLoQJ3EaaAKGLoRl+rlJ/9Vow8HpZnf+WD7FrMwoDwwSYtzLGC4ohPcL0bnGO92rEEorBKE212IHBPyHNyuD2e4R/r9pSGx03GtdHb54e+cyWrb/Ecdrr9hhpx6emM/lUD13LK2jHWnWKEegomWqTuKRW73VamVMG14oNqtM/AvGTJhKlmkMD7oJF3ONOSuM2ZoAZC4Wd5qt+6g0Qcpg1XhmyG9kHNoRNFKhR9IoXi8z2NnShWRde24H8jYGPyjpHO2J7X/izJsiwNr3mSA2A9NhzHjdd3+j6PI/gA48I6m8qen0bqLhLVXaR+jw1hjZxePEhR+xsp9ReDBp1W3kMiw1HxPW8NmEZogFAlrfrhBozmrw1azq2qRI+YNBWypkPL2plLp6sRMNOgDqZHZQgpO7h6+d1StOM7L+ES4OU8EiwRA6bg9KZTVDZ0FUsBqa1yb1C3vN/seMTDivyfbgrzAPME/nSu18wwrNjxRowDtgIHhxD8eaOPTMeTTjDzIAfVwXaymaFagO86o2clBJFCYLxwvCQCbTWoPvbfhPNc0MiMktAIvr7QGnL6lSQtZy8FxtgnX5YLfKxF+ocbtf+e6iJ4r5knRX6s9jp/135BnAF5Q719/ryANxLIzEPP9Ia/kBRPmkc1FjhVJMvyg5K4Dsd9tBLR9Q=
+require "import"
+import "android.widget.*"
+import "android.view.*"
+import "android.content.Intent"
+import "java.io.File"
+import "com.androlua.*"
+
+local browser = {}
+local utils = require "utils"
+
+local browserDlg = nil
+local currentPath = "/storage/emulated/0"
+
+browser.onArchiveSelected = nil
+
+function browser.init(callbacks)
+  if callbacks then
+    browser.onArchiveSelected = callbacks.onArchiveSelected
+  end
+end
+
+local function openSystemFileManager()
+  local Intent = luajava.bindClass("android.content.Intent")
+  local intent = Intent(Intent.ACTION_GET_CONTENT)
+  intent.setType("*/*")
+  intent.addCategory(Intent.CATEGORY_OPENABLE)
+
+  local ctx = activity or this
+  local ok, err = pcall(function()
+    ctx.startActivityForResult(intent, 4411)
+  end)
+
+  if not ok then
+    utils.showMessage(
+      "File Manager",
+      "Could not open the file manager:\n" ..
+      tostring(err) ..
+      "\n\nOpening Device Folders instead."
+    )
+    browser.openBrowser("/storage/emulated/0")
+  end
+end
+
+function browser.openBrowser(path)
+  local folder = File(path)
+
+  if not folder.exists() or not folder.isDirectory() then
+    utils.showMessage("File Manager", "This folder is not available.")
+    return
+  end
+
+  currentPath = tostring(folder.getAbsolutePath())
+
+  local ok, files = pcall(function()
+    return folder.listFiles()
+  end)
+
+  if not ok or files == nil then
+    utils.showMessage(
+      "File Manager",
+      "Permission to read this folder was not granted, or the folder could not be read."
+    )
+    return
+  end
+
+  local dirs = {}
+  local zips = {}
+
+  for i = 0, #files - 1 do
+    local f = files[i]
+    local name = tostring(f.getName())
+
+    if f.isDirectory() then
+      table.insert(dirs, {
+        name = name,
+        path = tostring(f.getAbsolutePath())
+      })
+    elseif utils.isSupportedArchive(name) then
+      table.insert(zips, {
+        name = name,
+        path = tostring(f.getAbsolutePath())
+      })
+    end
+  end
+
+  table.sort(dirs, function(a, b)
+    return a.name:lower() < b.name:lower()
+  end)
+
+  table.sort(zips, function(a, b)
+    return a.name:lower() < b.name:lower()
+  end)
+
+  local items = {}
+  local actions = {}
+
+  for _, item in ipairs(dirs) do
+    table.insert(items, "Folder: " .. item.name)
+    table.insert(actions, {
+      type = "folder",
+      path = item.path
+    })
+  end
+
+  for _, item in ipairs(zips) do
+    table.insert(items, "Archive: " .. item.name)
+    table.insert(actions, {
+      type = "zip",
+      path = item.path
+    })
+  end
+
+  if browserDlg then
+    pcall(function()
+      browserDlg.dismiss()
+    end)
+  end
+
+  browserDlg = LuaDialog()
+  browserDlg.setTitle("")
+
+  local folderName = folder.getName()
+  if folderName == "" or folderName == "0" or currentPath == "/storage/emulated/0" then
+    folderName = "Internal Storage"
+  end
+
+  local isEmpty = (#items == 0)
+
+  local brLayout = {
+    LinearLayout,
+    orientation = "vertical",
+    padding = "12dp",
+    layout_width = "match_parent",
+    layout_height = "wrap_content",
+    {
+      LinearLayout,
+      orientation = "horizontal",
+      layout_width = "match_parent",
+      layout_height = "wrap_content",
+      gravity = "center_vertical",
+      layout_marginBottom = "10dp",
+      {
+        Button,
+        id = "br_btn_back",
+        text = "Go Back",
+        textSize = "12sp",
+        layout_width = "wrap_content",
+        layout_height = "wrap_content"
+      },
+      {
+        TextView,
+        text = folderName,
+        textSize = "16sp",
+        singleLine = true,
+        ellipsize = "marquee",
+        layout_width = "0dp",
+        layout_height = "wrap_content",
+        layout_weight = "1",
+        layout_marginLeft = "10dp",
+        focusable = true
+      }
+    },
+    {
+      TextView,
+      id = "br_empty_txt",
+      text = "No folders or supported archives found in this folder.",
+      textSize = "14sp",
+      gravity = "center",
+      padding = "20dp",
+      layout_width = "match_parent",
+      layout_height = "wrap_content",
+      focusable = true
+    },
+    {
+      ListView,
+      id = "br_list",
+      layout_width = "match_parent",
+      layout_height = "340dp"
+    }
+  }
+
+  local views = {}
+  browserDlg.setView(loadlayout(brLayout, views))
+
+  local bBack = views.br_btn_back or br_btn_back
+  local tEmpty = views.br_empty_txt or br_empty_txt
+  local lView = views.br_list or br_list
+
+  if isEmpty then
+    tEmpty.setVisibility(0)
+    lView.setVisibility(8)
+  else
+    tEmpty.setVisibility(8)
+    lView.setVisibility(0)
+    local adapter = ArrayAdapter(activity, android.R.layout.simple_list_item_1, items)
+    lView.setAdapter(adapter)
+  end
+
+  bBack.onClick = function()
+    browserDlg.dismiss()
+    local parentFile = folder.getParentFile()
+
+    if currentPath ~= "/storage/emulated/0" and parentFile and parentFile.exists() then
+      browser.openBrowser(tostring(parentFile.getAbsolutePath()))
+    else
+      browser.showSourceChooser()
+    end
+  end
+
+  lView.onItemClick = function(l, v, p, i)
+    local selected = actions[p + 1]
+    if not selected then return end
+
+    if selected.type == "folder" then
+      browser.openBrowser(selected.path)
+    elseif selected.type == "zip" then
+      browserDlg.dismiss()
+      if browser.onArchiveSelected then
+        browser.onArchiveSelected(selected.path)
+      end
+    end
+  end
+
+  browserDlg.show()
+end
+
+function browser.showSourceChooser()
+  local chooser = LuaDialog()
+  chooser.setTitle("")
+
+  local chLayout = {
+    LinearLayout,
+    orientation = "vertical",
+    padding = "16dp",
+    layout_width = "match_parent",
+    layout_height = "wrap_content",
+    {
+      LinearLayout,
+      orientation = "horizontal",
+      layout_width = "match_parent",
+      layout_height = "wrap_content",
+      gravity = "center_vertical",
+      layout_marginBottom = "14dp",
+      {
+        Button,
+        id = "ch_btn_back",
+        text = "Go Back",
+        textSize = "12sp",
+        layout_width = "wrap_content",
+        layout_height = "wrap_content"
+      },
+      {
+        TextView,
+        text = "Choose Archive",
+        textSize = "17sp",
+        layout_width = "0dp",
+        layout_height = "wrap_content",
+        layout_weight = "1",
+        layout_marginLeft = "10dp",
+        focusable = true
+      }
+    },
+    {
+      Button,
+      id = "ch_btn_internal",
+      text = "Device Folders (Internal Storage)",
+      textSize = "15sp",
+      layout_width = "match_parent",
+      layout_marginBottom = "10dp"
+    },
+    {
+      Button,
+      id = "ch_btn_fm",
+      text = "File Manager",
+      textSize = "15sp",
+      layout_width = "match_parent"
+    }
+  }
+
+  local views = {}
+  chooser.setView(loadlayout(chLayout, views))
+
+  local bBack = views.ch_btn_back or ch_btn_back
+  local bInt = views.ch_btn_internal or ch_btn_internal
+  local bFm = views.ch_btn_fm or ch_btn_fm
+
+  bBack.onClick = function()
+    chooser.dismiss()
+  end
+
+  bInt.onClick = function()
+    chooser.dismiss()
+    browser.openBrowser("/storage/emulated/0")
+  end
+
+  bFm.onClick = function()
+    chooser.dismiss()
+    openSystemFileManager()
+  end
+
+  chooser.show()
+end
+
+return browser

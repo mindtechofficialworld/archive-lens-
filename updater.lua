@@ -11,9 +11,9 @@ import "com.androlua.*"
 
 local updater = {}
 
--- Current Local Version Settings
-updater.CURRENT_VERSION_CODE = 2
-updater.CURRENT_VERSION_NAME = "1.1"
+-- Current Local Version Settings (On GitHub release package: 1 / "1.0" so older users upgrade to 2 / "1.1")
+updater.CURRENT_VERSION_CODE = 1
+updater.CURRENT_VERSION_NAME = "1.0"
 
 -- GitHub Raw Endpoints
 updater.RAW_BASE_URL = "https://raw.githubusercontent.com/mindtechofficialworld/archive-lens-/main/"
@@ -36,6 +36,11 @@ local function cleanFileName(name)
   s = s:gsub("\226\128\139", "")
   s = s:gsub("^%s+", ""):gsub("%s+$", "")
   return s
+end
+
+local function withCacheBust(url)
+  local sep = url:find("?", 1, true) and "&" or "?"
+  return url .. sep .. "t=" .. tostring(os.time())
 end
 
 -- Check Active Internet Connection (Mobile Data or Wi-Fi)
@@ -84,6 +89,11 @@ function updater.performUpdate(fileList, newVersionName)
       return tostring(str or ""):gsub("\226\128\139", ""):gsub("^%s+", ""):gsub("%s+$", "")
     end
 
+    local function bustUrl(uStr)
+      local sep = uStr:find("?", 1, true) and "&" or "?"
+      return uStr .. sep .. "t=" .. tostring(os.time())
+    end
+
     local files = {}
     for f in tostring(filesStr):gmatch("[^,]+") do
       local cf = stripZwsp(f)
@@ -97,48 +107,46 @@ function updater.performUpdate(fileList, newVersionName)
     local failedList = ""
 
     for _, fileName in ipairs(files) do
-      local fileUrl = rawBase .. fileName
+      local fileUrl = bustUrl(rawBase .. fileName)
       local localDest = installDir .. fileName
 
       local ok = false
       local lastInfo = "unknown"
-      local candidates = { fileUrl, rawBase .. "_" .. fileName }
-      for _, tryUrl in ipairs(candidates) do
-        for attempt = 1, 2 do
-          if not ok then
-            local callOk, callErr = pcall(function()
-              local u = URL(tryUrl)
-              local conn = u.openConnection()
-              conn.setConnectTimeout(15000)
-              conn.setReadTimeout(15000)
-              conn.connect()
+      for attempt = 1, 2 do
+        if not ok then
+          local callOk, callErr = pcall(function()
+            local u = URL(fileUrl)
+            local conn = u.openConnection()
+            conn.setConnectTimeout(15000)
+            conn.setReadTimeout(15000)
+            conn.setUseCaches(false)
+            conn.connect()
 
-              local rc = conn.getResponseCode()
-              lastInfo = "HTTP " .. tostring(rc)
-              if rc == 200 then
-                local ins = conn.getInputStream()
-                local outFile = File(localDest)
-                local parentDir = outFile.getParentFile()
-                if parentDir and not parentDir.exists() then
-                  parentDir.mkdirs()
-                end
-                local fos = FileOutputStream(outFile)
-                local buf = byte[8192]
-                local len = ins.read(buf)
-                while len ~= -1 do
-                  fos.write(buf, 0, len)
-                  len = ins.read(buf)
-                end
-                fos.flush()
-                fos.close()
-                ins.close()
-                ok = true
+            local rc = conn.getResponseCode()
+            lastInfo = "HTTP " .. tostring(rc)
+            if rc == 200 then
+              local ins = conn.getInputStream()
+              local outFile = File(localDest)
+              local parentDir = outFile.getParentFile()
+              if parentDir and not parentDir.exists() then
+                parentDir.mkdirs()
               end
-              conn.disconnect()
-            end)
-            if not callOk then
-              lastInfo = tostring(callErr):sub(1, 120)
+              local fos = FileOutputStream(outFile)
+              local buf = byte[8192]
+              local len = ins.read(buf)
+              while len ~= -1 do
+                fos.write(buf, 0, len)
+                len = ins.read(buf)
+              end
+              fos.flush()
+              fos.close()
+              ins.close()
+              ok = true
             end
+            conn.disconnect()
+          end)
+          if not callOk then
+            lastInfo = tostring(callErr):sub(1, 120)
           end
         end
       end
@@ -249,6 +257,8 @@ function updater.checkForUpdateAsync()
     return
   end
 
+  local targetUrl = withCacheBust(updater.VERSION_URL)
+
   thread(function(versionUrl)
     require "import"
     import "java.net.URL"
@@ -256,8 +266,9 @@ function updater.checkForUpdateAsync()
     pcall(function()
       local u = URL(versionUrl)
       local conn = u.openConnection()
-      conn.setConnectTimeout(3000)
-      conn.setReadTimeout(3000)
+      conn.setConnectTimeout(4000)
+      conn.setReadTimeout(4000)
+      conn.setUseCaches(false)
       conn.setRequestMethod("GET")
       conn.connect()
       if conn.getResponseCode() == 200 then
@@ -280,11 +291,11 @@ function updater.checkForUpdateAsync()
     if raw then
       call("onVersionReceived", raw)
     end
-  end, updater.VERSION_URL)
+  end, targetUrl)
 
   function onVersionReceived(rawJson)
     local info = parseJson(rawJson)
-    if info and info.version_code and info.version_code ~= updater.CURRENT_VERSION_CODE then
+    if info and info.version_code and info.version_code > updater.CURRENT_VERSION_CODE then
       promptUpdate(info)
     end
   end
@@ -303,6 +314,8 @@ function updater.manualCheckForUpdate(callback)
   checkingDlg.setCancelable(false)
   checkingDlg.show()
 
+  local targetUrl = withCacheBust(updater.VERSION_URL)
+
   thread(function(versionUrl)
     require "import"
     import "java.net.URL"
@@ -310,8 +323,9 @@ function updater.manualCheckForUpdate(callback)
     pcall(function()
       local u = URL(versionUrl)
       local conn = u.openConnection()
-      conn.setConnectTimeout(4000)
-      conn.setReadTimeout(4000)
+      conn.setConnectTimeout(5000)
+      conn.setReadTimeout(5000)
+      conn.setUseCaches(false)
       conn.setRequestMethod("GET")
       conn.connect()
       if conn.getResponseCode() == 200 then
@@ -332,7 +346,7 @@ function updater.manualCheckForUpdate(callback)
     end)
 
     call("onManualCheckFinished", raw)
-  end, updater.VERSION_URL)
+  end, targetUrl)
 
   function onManualCheckFinished(rawJson)
     if checkingDlg then pcall(function() checkingDlg.dismiss() end) end
@@ -348,7 +362,7 @@ function updater.manualCheckForUpdate(callback)
       return
     end
 
-    if info.version_code ~= updater.CURRENT_VERSION_CODE then
+    if info.version_code > updater.CURRENT_VERSION_CODE then
       if callback then callback("update_available", info) end
     else
       if callback then callback("up_to_date", info) end
